@@ -39,6 +39,77 @@ label{font-size:13px;font-weight:bold}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap}
 footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 @media(max-width:650px){body{padding:12px}.admin-grid{grid-template-columns:1fr}header h1{font-size:21px}}
+  
+/* DASHBOARD RINGKASAN */
+.dashboard-title {
+  margin: 0 0 5px;
+  color: #12345a;
+}
+
+.dashboard-subtitle {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.dashboard-card {
+  background: white;
+  border: 1px solid #dbe3ed;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 6px #00000008;
+}
+
+.dashboard-card .card-label {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.dashboard-card .card-value {
+  font-size: 30px;
+  font-weight: bold;
+  color: #12345a;
+}
+
+.dashboard-card .card-icon {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.dashboard-card .card-note {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 7px;
+}
+
+@media(max-width:800px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:450px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dashboard-card {
+    padding: 12px;
+  }
+
+  .dashboard-card .card-value {
+    font-size: 23px;
+  }
+}
+
 </style>
 </head>
 
@@ -87,6 +158,47 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
     <button class="btn-blue" type="submit">+ SIMPAN PEKERJAAN</button>
     <p id="saveMessage"></p>
   </form>
+</section>
+
+<!-- DASHBOARD RINGKASAN -->
+<section class="panel">
+  <h2 class="dashboard-title">Dashboard Ringkasan Proyek</h2>
+
+  <p class="dashboard-subtitle">
+    Ringkasan kondisi seluruh pekerjaan RAGAM JASA GROUP.
+  </p>
+
+  <div class="dashboard-grid">
+
+    <div class="dashboard-card">
+      <div class="card-icon">📁</div>
+      <div class="card-label">TOTAL PROYEK</div>
+      <div class="card-value" id="totalProjects">0</div>
+      <div class="card-note">Paket pekerjaan terdaftar</div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="card-icon">🏗️</div>
+      <div class="card-label">RATA-RATA FISIK</div>
+      <div class="card-value" id="avgPhysical">0%</div>
+      <div class="card-note">Progress perusahaan pelaksana</div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="card-icon">👷</div>
+      <div class="card-label">RATA-RATA PENGAWASAN</div>
+      <div class="card-value" id="avgSupervision">0%</div>
+      <div class="card-note">Progress perusahaan pengawas</div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="card-icon">📂</div>
+      <div class="card-label">RATA-RATA PEMBERKASAN</div>
+      <div class="card-value" id="avgDocuments">0%</div>
+      <div class="card-note">Kelengkapan arsip seluruh perusahaan</div>
+    </div>
+
+  </div>
 </section>
 
 <section class="panel">
@@ -269,6 +381,59 @@ async function loadData() {
   }
 
   const progressMap = {};
+  
+// =======================================
+// HITUNG DASHBOARD OTOMATIS
+// =======================================
+
+const projectCount = new Set(
+  (assignments || []).map(a => a.package_id)
+).size;
+
+const physicalData = (assignments || [])
+  .filter(a => a.role === "pelaksana");
+
+const supervisionData = (assignments || [])
+  .filter(a => a.role === "pengawas");
+
+function averageProgress(data) {
+  if(data.length === 0) return 0;
+
+  const total = data.reduce(
+    (sum, a) => sum + Number(a.manual_progress || 0),
+    0
+  );
+
+  return total / data.length;
+}
+
+function averageDocuments(data) {
+  if(data.length === 0) return 0;
+
+  const total = data.reduce(
+    (sum, a) => sum +
+      Number(progressMap[a.id]?.document_progress || 0),
+    0
+  );
+
+  return total / data.length;
+}
+
+function dashboardNumber(value) {
+  return Number(value.toFixed(1)) + "%";
+}
+
+$("totalProjects").textContent = projectCount;
+
+$("avgPhysical").textContent =
+  dashboardNumber(averageProgress(physicalData));
+
+$("avgSupervision").textContent =
+  dashboardNumber(averageProgress(supervisionData));
+
+$("avgDocuments").textContent =
+  dashboardNumber(averageDocuments(assignments || []));
+
   (progress || []).forEach(p => {
     progressMap[p.assignment_id] = p;
   });
