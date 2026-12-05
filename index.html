@@ -513,6 +513,7 @@ async function updateSession(session) {
   await loadData();
 }
 
+
 // =======================================
 // LOGIN DAN LOGOUT
 // =======================================
@@ -533,61 +534,11 @@ $("loginForm").onsubmit = async e => {
   const loginInput = $("email").value.trim();
   const password = $("password").value;
 
-  // Username alias: RJNGroup, rjngroup, or RJNGROUP
-  const normalizedLogin = loginInput.replace(/\s+/g, "").toLowerCase();
-
-  const loginEmail = normalizedLogin === "rjngroup"
-    ? "nandaagus1046@gmail.com"
-    : loginInput;
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: loginEmail,
-      password: password
-    });
-
-    if (error) {
-      $("loginMessage").textContent = error.message;
-      return;
-    }
-
-    const allowed = await checkAdmin(data.user);
-
-    if (!allowed) {
-      await db.auth.signOut();
-      $("loginMessage").textContent =
-        "Akun belum terdaftar sebagai Admin.";
-      return;
-    }
-
-    $("loginModal").style.display = "none";
-    $("loginForm").reset();
-
-    await updateSession({ user: data.user });
-
-  } catch (error) {
-    console.error("Login error:", error);
-    $("loginMessage").textContent =
-      "Terjadi kesalahan saat login. Silakan coba lagi.";
-  }
-};
-
-
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-
-  $("loginMessage").textContent = "Memeriksa akun...";
-
-  const loginInput = $("email").value.trim();
-  const password = $("password").value;
-
-  // Normalisasi username agar tidak terpengaruh huruf besar,
-  // huruf kecil, spasi, atau tanda baca.
+  // Username Admin
   const normalizedLogin = loginInput
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
-  // Username alternatif untuk akun Admin
   const usernameAliases = [
     "rjngroup",
     "rjnggroup"
@@ -611,7 +562,8 @@ $("loginForm").onsubmit = async e => {
     const allowed = await checkAdmin(data.user);
 
     if (!allowed) {
-      await db.auth.signOut();
+      await db.auth.signOut({ scope: "local" });
+
       $("loginMessage").textContent =
         "Akun belum terdaftar sebagai Admin.";
       return;
@@ -624,10 +576,49 @@ $("loginForm").onsubmit = async e => {
 
   } catch (error) {
     console.error("Login error:", error);
+
     $("loginMessage").textContent =
       "Terjadi kesalahan saat login. Silakan coba lagi.";
   }
 };
+
+// =======================================
+// LOGOUT ADMIN
+// =======================================
+
+$("logoutBtn").onclick = async () => {
+  const button = $("logoutBtn");
+
+  button.disabled = true;
+  button.textContent = "KELUAR...";
+
+  try {
+    const { error } = await db.auth.signOut({
+      scope: "local"
+    });
+
+    if (error) throw error;
+
+    currentUser = null;
+    isAdmin = false;
+
+    $("adminPanel").hidden = true;
+    $("loginBtn").hidden = false;
+    $("logoutBtn").hidden = true;
+
+    await loadData();
+
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    alert("Gagal logout: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "LOGOUT";
+  }
+};
+
 
 
 // =======================================
