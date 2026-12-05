@@ -163,6 +163,41 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   </div>
 </div>
 
+  
+<!-- MODAL PEMBERKASAN -->
+<div class="modal" id="docsModal">
+  <div class="modal-box">
+    <h2>PEMBERKASAN</h2>
+    <p id="docsCompany" class="muted"></p>
+
+    <div class="status">
+      Progress Arsip:
+      <strong id="docsProgress">0%</strong>
+      <div style="height:9px;background:#dbe3ec;border-radius:10px;margin-top:10px;overflow:hidden">
+        <div id="docsBar" style="height:9px;width:0%;background:#16a34a"></div>
+      </div>
+    </div>
+
+    <div id="documentList">Memuat berkas...</div>
+
+    <div id="addDocumentArea" hidden>
+      <hr>
+      <h3>Tambah Jenis Berkas</h3>
+      <form id="addDocumentForm">
+        <label>Nama Berkas</label>
+        <input id="newDocumentName"
+          placeholder="Contoh: BAP" required>
+        <button class="btn-blue" type="submit">
+          + TAMBAH BERKAS
+        </button>
+      </form>
+    </div>
+
+    <br>
+    <button class="btn-red" id="closeDocs">TUTUP</button>
+  </div>
+</div>
+
 <script>
 // =======================================
 // KONFIGURASI SUPABASE
@@ -299,7 +334,13 @@ async function loadData() {
         <td>${!isExecutor ? progressCell : "-"}</td>
         <td>${apbdCell("apbd_murni")}</td>
         <td>${apbdCell("apbd_perubahan")}</td>
-        <td class="muted">-</td>
+        <td>
+  <button class="progress-btn"
+    data-open-docs="${escapeHTML(a.id)}"
+    data-company="${escapeHTML(a.companies?.company_name || "")}">
+    BUKA PEMBERKASAN
+  </button>
+</td>
         <td class="green">${documentProgress}%</td>
       `;
 
@@ -602,6 +643,180 @@ $("tableBody").addEventListener("change", async e => {
     checkbox.disabled = false;
   }
 });
+
+/* ======================================
+   SISTEM CHECKLIST PEMBERKASAN
+====================================== */
+
+let activeAssignmentId = null;
+
+async function openDocuments(id, company) {
+  activeAssignmentId = id;
+
+  $("docsCompany").textContent = company;
+  $("docsModal").style.display = "flex";
+
+  $("addDocumentArea").hidden = !isAdmin;
+
+  await loadDocuments();
+}
+
+async function loadDocuments() {
+  const list = $("documentList");
+
+  list.textContent = "Memuat daftar berkas...";
+
+  const {data, error} = await db
+    .from("assignment_documents")
+    .select("id,document_name,is_archived")
+    .eq("assignment_id", activeAssignmentId)
+    .order("created_at");
+
+  if(error) {
+    list.textContent = "Gagal memuat berkas: " + error.message;
+    return;
+  }
+
+  const documents = data || [];
+  const total = documents.length;
+  const archived = documents.filter(d => d.is_archived).length;
+
+  const percentage = total === 0
+    ? 0
+    : Math.round(archived / total * 100);
+
+  $("docsProgress").textContent = percentage + "%";
+  $("docsBar").style.width = percentage + "%";
+
+  if(total === 0) {
+    list.innerHTML = "<p>Belum ada jenis berkas.</p>";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  documents.forEach(doc => {
+    const item = document.createElement("div");
+
+    item.style.cssText =
+      "display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #ddd;gap:10px";
+
+    const name = document.createElement("span");
+    name.textContent = doc.document_name;
+    name.style.fontSize = "14px";
+
+    const controls = document.createElement("div");
+    controls.style.cssText =
+      "display:flex;align-items:center;gap:12px";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = doc.is_archived;
+    checkbox.disabled = !isAdmin;
+    checkbox.style.cssText =
+      "width:19px;height:19px;margin:0;accent-color:#15803d";
+
+    checkbox.addEventListener("change", async () => {
+      checkbox.disabled = true;
+
+      const {error} = await db
+        .from("assignment_documents")
+        .update({is_archived:checkbox.checked})
+        .eq("id",doc.id);
+
+      if(error) {
+        alert("Gagal mengubah status: " + error.message);
+        checkbox.checked = !checkbox.checked;
+      }
+
+      await loadDocuments();
+      await loadData();
+    });
+
+    controls.appendChild(checkbox);
+
+    if(isAdmin) {
+      const del = document.createElement("button");
+      del.className = "btn-red";
+      del.textContent = "HAPUS";
+      del.style.padding = "7px 9px";
+
+      del.onclick = async () => {
+        if(!confirm("Hapus jenis berkas ini?")) return;
+
+        const {error} = await db
+          .from("assignment_documents")
+          .delete()
+          .eq("id",doc.id);
+
+        if(error) {
+          alert("Gagal menghapus: " + error.message);
+          return;
+        }
+
+        await loadDocuments();
+        await loadData();
+      };
+
+      controls.appendChild(del);
+    }
+
+    item.appendChild(name);
+    item.appendChild(controls);
+    list.appendChild(item);
+  });
+}
+
+// Buka pemberkasan dari tabel
+$("tableBody").addEventListener("click", e => {
+  const button = e.target.closest("[data-open-docs]");
+
+  if(!button) return;
+
+  openDocuments(
+    button.dataset.openDocs,
+    button.dataset.company
+  );
+});
+
+// Tutup pemberkasan
+$("closeDocs").onclick = () => {
+  $("docsModal").style.display = "none";
+};
+
+// Tambah jenis berkas
+$("addDocumentForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if(!isAdmin || !activeAssignmentId) return;
+
+  const name = $("newDocumentName").value.trim();
+
+  if(!name) return;
+
+  const button = $("addDocumentForm")
+    .querySelector('button[type="submit"]');
+
+  button.disabled = true;
+
+  const {error} = await db
+    .from("assignment_documents")
+    .insert({
+      assignment_id:activeAssignmentId,
+      document_name:name,
+      is_archived:false
+    });
+
+  if(error) {
+    alert("Gagal menambahkan berkas: " + error.message);
+  } else {
+    $("newDocumentName").value = "";
+    await loadDocuments();
+    await loadData();
+  }
+
+  button.disabled = false;
+};
 
 // =======================================
 // REALTIME
