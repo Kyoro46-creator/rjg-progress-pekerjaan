@@ -244,10 +244,15 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   <div class="modal-box">
     <h2>LOGIN ADMIN</h2>
     <form id="loginForm">
-      <label>Email Admin</label>
-      <input type="email" id="email" required>
-      <label>Password</label>
-      <input type="password" id="password" required>
+      <label>Email / Username</label>
+<input
+  type="text"
+  id="email"
+  placeholder="Masukkan RJNGroup atau email"
+  required
+>
+<label>Password</label>
+<input type="password" id="password" required>
       <div class="modal-actions">
         <button class="btn-blue" type="submit">LOGIN</button>
         <button class="btn-red" type="button" id="closeLogin">BATAL</button>
