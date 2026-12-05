@@ -993,6 +993,55 @@ $("addDocumentForm").onsubmit = async e => {
   button.disabled = false;
 };
 
+/* ======================================
+   EDIT NAMA PERUSAHAAN
+====================================== */
+
+$("tableBody").addEventListener("click", async e => {
+  const button = e.target.closest("[data-edit-company]");
+
+  if(!button || !isAdmin) return;
+
+  const companyId = button.dataset.editCompany;
+  const oldName = button.dataset.companyName;
+
+  const newName = prompt(
+    "Masukkan nama perusahaan yang benar:",
+    oldName
+  );
+
+  if(newName === null) return;
+
+  const cleanName = newName.trim();
+
+  if(!cleanName) {
+    alert("Nama perusahaan tidak boleh kosong.");
+    return;
+  }
+
+  if(cleanName === oldName) return;
+
+  if(!confirm(
+    `Ubah nama perusahaan menjadi:\n${cleanName}?`
+  )) return;
+
+  const {error} = await db
+    .from("companies")
+    .update({
+      company_name:cleanName
+    })
+    .eq("id",companyId);
+
+  if(error) {
+    alert("Gagal mengubah nama: " + error.message);
+    return;
+  }
+
+  alert("Nama perusahaan berhasil diperbarui!");
+
+  await loadData();
+});
+
 // =======================================
 // REALTIME
 // =======================================
