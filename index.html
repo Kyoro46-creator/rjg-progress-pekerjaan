@@ -589,10 +589,17 @@ $("loginForm").onsubmit = async e => {
 
   $("loginMessage").textContent = "Memeriksa akun...";
 
-  const {data,error} = await db.auth.signInWithPassword({
-    email:$("email").value,
-    password:$("password").value
-  });
+  const loginInput = $("email").value.trim();
+const password = $("password").value;
+
+const loginEmail = loginInput.toLowerCase() === "rjngroup"
+  ? "nandaagus1046@gmail.com"
+  : loginInput;
+
+const {data,error} = await db.auth.signInWithPassword({
+  email: loginEmail,
+  password: password
+});
 
   if(error) {
     $("loginMessage").textContent = error.message;
