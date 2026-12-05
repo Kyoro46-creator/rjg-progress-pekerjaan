@@ -456,7 +456,16 @@ $("avgDocuments").textContent =
   }
 
   packageIds.forEach((packageId, index) => {
-    groups[packageId].forEach((a, rowIndex) => {
+  [...groups[packageId]]
+    .sort((a, b) => {
+      const order = {
+        pelaksana: 1,
+        pengawas: 2
+      };
+
+      return order[a.role] - order[b.role];
+    })
+    .forEach((a, rowIndex) => {
       const isExecutor = a.role === "pelaksana";
       const p = progressMap[a.id] || {};
       const documentProgress = Number(p.document_progress || 0);
