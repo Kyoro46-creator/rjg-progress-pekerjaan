@@ -584,24 +584,63 @@ $("closeLogin").onclick = () => {
   $("loginModal").style.display = "none";
 };
 
+
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
 
   $("loginMessage").textContent = "Memeriksa akun...";
 
   const loginInput = $("email").value.trim();
-const password = $("password").value;
+  const password = $("password").value;
 
-const normalizedLogin = loginInput.replace(/\s/g, "").toLowerCase();
+  const normalizedLogin = loginInput
+    .replace(/\s+/g, "")
+    .toLowerCase();
 
-const loginEmail = normalizedLogin === "rjngroup"
-  ? "nandaagus1046@gmail.com"
-  : loginInput;
+  let loginEmail = loginInput;
 
-const {data,error} = await db.auth.signInWithPassword({
-  email: loginEmail,
-  password: password
-});
+  if (normalizedLogin === "rjngroup") {
+    loginEmail = "nandaagus1046@gmail.com";
+    console.log("USERNAME RJNGROUP TERDETEKSI");
+  }
+
+  console.log("Email tujuan login:", loginEmail);
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: loginEmail,
+    password: password
+  });
+
+  if (error) {
+    $("loginMessage").textContent = error.message;
+    return;
+  }
+
+  const allowed = await checkAdmin(data.user);
+
+  if (!allowed) {
+    await db.auth.signOut();
+    $("loginMessage").textContent =
+      "Akun belum terdaftar sebagai Admin.";
+    return;
+  }
+
+  $("loginModal").style.display = "none";
+  $("loginForm").reset();
+
+  await updateSession({ user: data.user });
+};
+
+
+
+if (normalizedLogin === "rjngroup") {
+  loginEmail = "nandaagus1046@gmail.com";
+  console.log("USERNAME RJNGROUP TERDETEKSI");
+} else {
+  console.log("LOGIN MENGGUNAKAN EMAIL");
+}
+
+console.log("Email tujuan login:", loginEmail);
 
   if(error) {
     $("loginMessage").textContent = error.message;
