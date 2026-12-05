@@ -1,128 +1,99 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAGAM JASA GROUP | Monitoring Pekerjaan</title>
-
+<title>RAGAM JASA GROUP - Monitoring Pekerjaan</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0; padding:22px;
-  font-family:Arial,sans-serif;
-  background:#f1f4f8; color:#18314d;
-}
-header {
-  background:#12345a; color:white;
-  padding:25px; border-radius:10px;
-  display:flex; justify-content:space-between;
-  align-items:center; gap:15px; flex-wrap:wrap;
-}
-header h1 {margin:0 0 8px;font-size:26px}
-header p {margin:0;color:#d5e2ef}
-button {
-  border:0; border-radius:6px;
-  padding:10px 16px; cursor:pointer;
-  font-weight:bold;
-}
-.btn-white {background:white;color:#12345a}
-.btn-blue {background:#17436d;color:white}
-.btn-red {background:#dc3545;color:white}
-.panel {
-  background:white; padding:20px;
-  border-radius:10px; margin-top:20px;
-}
-.table-wrap {overflow-x:auto}
-table {
-  border-collapse:collapse;
-  width:100%; min-width:1100px;
-  text-align:center;
-}
-th,td {
-  border:1px solid #b8c3d1;
-  padding:12px 9px; font-size:13px;
-}
-thead th {background:#17436d;color:white}
-tbody tr:nth-child(even) {background:#f1f5f9}
-.company {text-align:left}
-.green {color:#15803d;font-weight:bold}
-.muted {color:#64748b}
-#message {padding:12px;background:#eaf2fb;border-radius:6px;margin:12px 0}
-.modal {
-  display:none; position:fixed; inset:0;
-  background:#0009; z-index:10;
-  justify-content:center; align-items:center;
-  padding:15px;
-}
-.modal-box {
-  background:white; padding:25px;
-  border-radius:10px; width:100%; max-width:400px;
-}
-input {
-  width:100%; padding:12px;
-  margin:8px 0 15px;
-  border:1px solid #cbd5e1; border-radius:6px;
-}
-footer {text-align:center;color:#64748b;padding:25px;font-size:12px}
+*{box-sizing:border-box}
+body{margin:0;padding:22px;font-family:Arial,sans-serif;background:#f1f4f8;color:#18314d}
+header{background:#12345a;color:white;padding:24px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header h1{margin:0 0 8px;font-size:26px}
+header p{margin:0;color:#d5e2ef}
+button{border:0;border-radius:6px;padding:10px 15px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-white{background:white;color:#12345a}
+.btn-blue{background:#17436d;color:white}
+.btn-red{background:#dc3545;color:white}
+.panel{background:white;padding:20px;border-radius:10px;margin-top:20px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1050px;text-align:center}
+th,td{border:1px solid #b8c3d1;padding:12px 9px;font-size:13px}
+thead th{background:#17436d;color:white}
+tbody tr:nth-child(even){background:#f1f5f9}
+.company{text-align:left}
+.green{color:#15803d;font-weight:bold}
+.muted{color:#64748b}
+.progress-btn{background:#e8f1fb;color:#17436d;border:1px solid #b8c3d1;padding:7px 12px}
+.check-cell{accent-color:#15803d;width:18px;height:18px;cursor:pointer}
+.check-display{font-size:20px;color:#15803d;font-weight:bold}
+.status{padding:10px;background:#eaf2fb;border-radius:6px;margin:12px 0}
+input{width:100%;padding:11px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:6px}
+label{font-size:13px;font-weight:bold}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;justify-content:center;align-items:center;padding:15px}
+.modal-box{background:white;padding:24px;border-radius:12px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap}
+footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+@media(max-width:650px){body{padding:12px}.admin-grid{grid-template-columns:1fr}header h1{font-size:21px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  
-<section class="panel" id="adminPanel" style="display:none">
-  <h2>Panel Admin</h2>
-  <p>Pengelolaan paket pekerjaan RAGAM JASA GROUP.</p>
-
-  <form id="packageForm">
-
-    <label>Nama Pekerjaan</label>
-    <input id="workName" type="text"
-      placeholder="Contoh: REHAB JALAN" required>
-
-    <label>Lokasi Pekerjaan</label>
-    <input id="workLocation" type="text"
-      placeholder="Lokasi pekerjaan">
-
-    <label>Tahun Anggaran</label>
-    <input id="fiscalYear" type="number"
-      value="2026" min="2000" max="2100">
-
-    <hr>
-
-    <h3>Perusahaan Pelaksana</h3>
-    <input id="executor" type="text"
-      placeholder="Nama perusahaan pelaksana" required>
-
-    <h3>Perusahaan Pengawas</h3>
-    <input id="supervisor" type="text"
-      placeholder="Nama perusahaan pengawas" required>
-
-    <button class="btn-blue" type="submit">
-      SIMPAN PEKERJAAN
-    </button>
-
-    <p id="saveMessage"></p>
-  </form>
-</section>
-
   <div>
     <h1>RAGAM JASA GROUP</h1>
     <p>LIVE MONITORING PROGRESS PEKERJAAN</p>
   </div>
   <div>
     <button class="btn-white" id="loginBtn">LOGIN ADMIN</button>
-    <button class="btn-white" id="logoutBtn" style="display:none">LOGOUT</button>
+    <button class="btn-white" id="logoutBtn" hidden>LOGOUT</button>
   </div>
 </header>
+
+<section class="panel" id="adminPanel" hidden>
+  <h2> PANEL ADMIN</h2>
+  <p>Pengelolaan paket pekerjaan dan progress.</p>
+
+  <h3>Tambah Paket Pekerjaan</h3>
+
+  <form id="packageForm">
+    <div class="admin-grid">
+      <div>
+        <label>Nama Pekerjaan *</label>
+        <input id="workName" required placeholder="Contoh: REHAB JALAN">
+      </div>
+      <div>
+        <label>Lokasi Pekerjaan</label>
+        <input id="workLocation" placeholder="Lokasi pekerjaan">
+      </div>
+      <div>
+        <label>Tahun Anggaran</label>
+        <input id="fiscalYear" type="number" value="2026">
+      </div>
+      <div>
+        <label>Perusahaan Pelaksana *</label>
+        <input id="executor" required placeholder="Nama perusahaan">
+      </div>
+      <div>
+        <label>Perusahaan Pengawas *</label>
+        <input id="supervisor" required placeholder="Nama perusahaan">
+      </div>
+    </div>
+    <button class="btn-blue" type="submit">+ SIMPAN PEKERJAAN</button>
+    <p id="saveMessage"></p>
+  </form>
+</section>
 
 <section class="panel">
   <h2>Monitoring Pekerjaan</h2>
   <p>Daftar paket pekerjaan dan progress pemberkasan.</p>
-  <div id="message">Menghubungkan ke database...</div>
+
+  <div class="status" id="message">Menghubungkan ke database...</div>
 
   <div class="table-wrap">
     <table>
@@ -151,30 +122,51 @@ footer {text-align:center;color:#64748b;padding:25px;font-size:12px}
   </div>
 </section>
 
-<div class="modal" id="loginModal">
-  <div class="modal-box">
-    <h2>Login Admin</h2>
-    <form id="loginForm">
-      <label>Email Admin</label>
-      <input type="email" id="email" required>
-      <label>Password</label>
-      <input type="password" id="password" required>
-      <button class="btn-blue" type="submit">LOGIN</button>
-      <button class="btn-red" type="button" id="closeModal">BATAL</button>
-    </form>
-    <p id="loginMessage"></p>
-  </div>
-</div>
-
 <footer>
   RAGAM JASA GROUP © 2026<br>
   Monitoring Pekerjaan
 </footer>
 
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h2>LOGIN ADMIN</h2>
+    <form id="loginForm">
+      <label>Email Admin</label>
+      <input type="email" id="email" required>
+      <label>Password</label>
+      <input type="password" id="password" required>
+      <div class="modal-actions">
+        <button class="btn-blue" type="submit">LOGIN</button>
+        <button class="btn-red" type="button" id="closeLogin">BATAL</button>
+      </div>
+    </form>
+    <p id="loginMessage"></p>
+  </div>
+</div>
+
+<!-- EDIT PROGRESS MODAL -->
+<div class="modal" id="progressModal">
+  <div class="modal-box">
+    <h2>Edit Progress</h2>
+    <p id="editCompany" class="muted"></p>
+    <form id="progressForm">
+      <input type="hidden" id="editAssignmentId">
+      <label>Progress (%)</label>
+      <input type="number" id="editProgress" min="0" max="100" step="0.01" required>
+      <div class="modal-actions">
+        <button class="btn-blue" type="submit">SIMPAN PROGRESS</button>
+        <button class="btn-red" type="button" id="closeProgress">BATAL</button>
+      </div>
+    </form>
+    <p id="progressMessage"></p>
+  </div>
+</div>
+
 <script>
-// ==================================
+// =======================================
 // KONFIGURASI SUPABASE
-// ==================================
+// =======================================
 
 const SUPABASE_URL = "https://uepbaskrdbgaiygteecg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_oYU2IT-Ogw4e-y0i4ALgKw__r-DLQai";
@@ -185,144 +177,31 @@ const db = window.supabase.createClient(
 );
 
 let isAdmin = false;
+let currentUser = null;
+let realtimeChannel = null;
 
-// ==================================
-// TAMBAH PAKET PEKERJAAN
-// ==================================
+const $ = id => document.getElementById(id);
 
-async function getOrCreateCompany(name) {
-  const { data: existing, error: searchError } = await db
-    .from("companies")
-    .select("id")
-    .eq("company_name", name)
-    .limit(1)
-    .maybeSingle();
-
-  if (searchError) throw searchError;
-  if (existing) return existing.id;
-
-  const { data, error } = await db
-    .from("companies")
-    .insert({ company_name: name })
-    .select("id")
-    .single();
-
-  if (error) throw error;
-  return data.id;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
-document.getElementById("packageForm")
-.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  if (!isAdmin) {
-    alert("Hanya Admin yang dapat menambahkan pekerjaan.");
-    return;
-  }
-
-  const button = this.querySelector('button[type="submit"]');
-  const output = document.getElementById("saveMessage");
-
-  button.disabled = true;
-  output.textContent = "Menyimpan pekerjaan...";
-
-  let packageId = null;
-
-  try {
-    const workName =
-      document.getElementById("workName").value.trim();
-
-    const location =
-      document.getElementById("workLocation").value.trim();
-
-    const year =
-      Number(document.getElementById("fiscalYear").value);
-
-    const executorName =
-      document.getElementById("executor").value.trim();
-
-    const supervisorName =
-      document.getElementById("supervisor").value.trim();
-
-    if (!workName || !executorName || !supervisorName) {
-      throw new Error("Lengkapi semua kolom wajib.");
-    }
-
-    const { data: work, error: workError } = await db
-      .from("work_packages")
-      .insert({
-        work_name: workName,
-        location: location || null,
-        fiscal_year: year || null
-      })
-      .select("id")
-      .single();
-
-    if (workError) throw workError;
-
-    packageId = work.id;
-
-    const executorId =
-      await getOrCreateCompany(executorName);
-
-    const supervisorId =
-      await getOrCreateCompany(supervisorName);
-
-    const { error: assignmentError } = await db
-      .from("assignments")
-      .insert([
-        {
-          package_id: packageId,
-          company_id: executorId,
-          role: "pelaksana",
-          manual_progress: 0
-        },
-        {
-          package_id: packageId,
-          company_id: supervisorId,
-          role: "pengawas",
-          manual_progress: 0
-        }
-      ]);
-
-    if (assignmentError) throw assignmentError;
-
-    output.textContent = "Paket pekerjaan berhasil disimpan!";
-
-    this.reset();
-    await loadData();
-
-  } catch(error) {
-    console.error(error);
-
-    // Bersihkan paket jika proses penyimpanan gagal.
-    if (packageId) {
-      await db.from("work_packages")
-        .delete()
-        .eq("id", packageId);
-    }
-
-    output.textContent = "Gagal menyimpan: " + error.message;
-
-  } finally {
-    button.disabled = false;
-  }
-});
-
-// ==================================
-// STATUS WEBSITE
-// ==================================
-
-function message(text) {
-  document.getElementById("message").textContent = text;
+function showMessage(text) {
+  $("message").textContent = text;
 }
 
-// ==================================
-// MEMUAT DATA MONITORING
-// ==================================
+// =======================================
+// MEMUAT DATA
+// =======================================
 
 async function loadData() {
-  message("Memuat data monitoring...");
+  showMessage("Memuat data monitoring...");
 
   const {data: assignments, error} = await db
     .from("assignments")
@@ -340,91 +219,100 @@ async function loadData() {
 
   if(error) {
     console.error(error);
-    message("Gagal mengambil data. Periksa konfigurasi database.");
+    showMessage("Gagal memuat data: " + error.message);
     return;
   }
 
   const {data: progress, error: progressError} = await db
     .from("assignment_progress")
-    .select("assignment_id, document_progress, total_documents, uploaded_documents");
+    .select("assignment_id,document_progress,total_documents,uploaded_documents");
 
   if(progressError) {
     console.error(progressError);
-    message("Data pekerjaan terbaca, tetapi progress arsip gagal dimuat.");
+    showMessage("Gagal membaca progress pemberkasan.");
     return;
   }
 
   const progressMap = {};
-  (progress || []).forEach(item => {
-    progressMap[item.assignment_id] = item;
+  (progress || []).forEach(p => {
+    progressMap[p.assignment_id] = p;
   });
 
-  const tbody = document.getElementById("tableBody");
+  const groups = {};
+  (assignments || []).forEach(a => {
+    if(!groups[a.package_id]) groups[a.package_id] = [];
+    groups[a.package_id].push(a);
+  });
+
+  const tbody = $("tableBody");
   tbody.innerHTML = "";
 
-  if(!assignments || assignments.length === 0) {
-    tbody.innerHTML = `
-      <tr><td colspan="9">Belum ada data pekerjaan.</td></tr>
-    `;
-    message("Database terhubung. Menunggu data pekerjaan.");
+  const packageIds = Object.keys(groups);
+
+  if(packageIds.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9">Belum ada pekerjaan.</td></tr>';
+    showMessage("Database terhubung. Menunggu data pekerjaan.");
     return;
   }
 
-  const packages = {};
+  packageIds.forEach((packageId, index) => {
+    groups[packageId].forEach((a, rowIndex) => {
+      const isExecutor = a.role === "pelaksana";
+      const p = progressMap[a.id] || {};
+      const documentProgress = Number(p.document_progress || 0);
 
-  assignments.forEach(item => {
-    if(!packages[item.package_id]) {
-      packages[item.package_id] = [];
-    }
-    packages[item.package_id].push(item);
-  });
+      const progressCell = isAdmin
+        ? `<button class="progress-btn"
+             data-edit-progress="${escapeHTML(a.id)}"
+             data-company="${escapeHTML(a.companies?.company_name || "")}"
+             data-progress="${Number(a.manual_progress || 0)}">
+             ${Number(a.manual_progress || 0)}%
+           </button>`
+        : `${Number(a.manual_progress || 0)}%`;
 
-  let number = 1;
+      function apbdCell(column) {
+        const checked = a[column] === true;
 
-  Object.values(packages).forEach(items => {
-    items.forEach((item,index) => {
-      const role = item.role;
-      const progressInfo = progressMap[item.id] || {};
-      const documentProgress = progressInfo.document_progress ?? 0;
+        if(isAdmin) {
+          return `<input class="check-cell" type="checkbox"
+            data-apbd="${column}"
+            data-assignment="${escapeHTML(a.id)}"
+            ${checked ? "checked" : ""}>`;
+        }
+
+        return checked
+          ? '<span class="check-display">✓</span>'
+          : '<span class="muted">-</span>';
+      }
 
       const row = document.createElement("tr");
 
       row.innerHTML = `
-        <td>${index === 0 ? number : ""}</td>
-        <td>${index === 0 ? escapeHTML(item.work_packages?.work_name || "-") : ""}</td>
-        <td class="company">${escapeHTML(item.companies?.company_name || "-")}</td>
-        <td>${role === "pelaksana" ? item.manual_progress + "%" : "-"}</td>
-        <td>${role === "pengawas" ? item.manual_progress + "%" : "-"}</td>
-        <td>${item.apbd_murni ?? 0}%</td>
-        <td>${item.apbd_perubahan ?? 0}%</td>
-        <td>
-          ${isAdmin ? "Admin" : "Arsip internal"}
+        <td>${rowIndex === 0 ? index + 1 : ""}</td>
+        <td>${rowIndex === 0
+          ? escapeHTML(a.work_packages?.work_name || "-")
+          : ""}</td>
+        <td class="company">
+          ${escapeHTML(a.companies?.company_name || "-")}
         </td>
+        <td>${isExecutor ? progressCell : "-"}</td>
+        <td>${!isExecutor ? progressCell : "-"}</td>
+        <td>${apbdCell("apbd_murni")}</td>
+        <td>${apbdCell("apbd_perubahan")}</td>
+        <td class="muted">-</td>
         <td class="green">${documentProgress}%</td>
       `;
 
       tbody.appendChild(row);
     });
-
-    number++;
   });
 
-  message("Database terhubung. Data berhasil diperbarui.");
+  showMessage("Database terhubung. Data berhasil diperbarui.");
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-// ==================================
-// LOGIN ADMIN
-// ==================================
+// =======================================
+// CEK ADMIN
+// =======================================
 
 async function checkAdmin(user) {
   if(!user) return false;
@@ -444,90 +332,312 @@ async function checkAdmin(user) {
 }
 
 async function updateSession(session) {
-  const user = session?.user || null;
+  currentUser = session?.user || null;
+  isAdmin = currentUser ? await checkAdmin(currentUser) : false;
 
-  isAdmin = user ? await checkAdmin(user) : false;
-  
-  document.getElementById("adminPanel").style.display =
-  isAdmin ? "block" : "none";
-
-  document.getElementById("loginBtn").style.display =
-    isAdmin ? "none" : "inline-block";
-
-  document.getElementById("logoutBtn").style.display =
-    isAdmin ? "inline-block" : "none";
+  $("adminPanel").hidden = !isAdmin;
+  $("loginBtn").hidden = isAdmin;
+  $("logoutBtn").hidden = !isAdmin;
 
   await loadData();
 }
 
-document.getElementById("loginBtn").onclick = () => {
-  document.getElementById("loginModal").style.display = "flex";
+// =======================================
+// LOGIN DAN LOGOUT
+// =======================================
+
+$("loginBtn").onclick = () => {
+  $("loginModal").style.display = "flex";
 };
 
-document.getElementById("closeModal").onclick = () => {
-  document.getElementById("loginModal").style.display = "none";
+$("closeLogin").onclick = () => {
+  $("loginModal").style.display = "none";
 };
 
-document.getElementById("loginForm").onsubmit = async (e) => {
+$("loginForm").onsubmit = async e => {
   e.preventDefault();
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+  $("loginMessage").textContent = "Memeriksa akun...";
 
   const {data,error} = await db.auth.signInWithPassword({
-    email,password
+    email:$("email").value,
+    password:$("password").value
   });
 
   if(error) {
-    document.getElementById("loginMessage").textContent = error.message;
+    $("loginMessage").textContent = error.message;
     return;
   }
 
-  if(!(await checkAdmin(data.user))) {
+  const allowed = await checkAdmin(data.user);
+
+  if(!allowed) {
     await db.auth.signOut();
-    document.getElementById("loginMessage").textContent =
-      "Akun ini belum terdaftar sebagai Admin.";
+    $("loginMessage").textContent = "Akun belum terdaftar sebagai Admin.";
     return;
   }
 
-  document.getElementById("loginModal").style.display = "none";
-  document.getElementById("loginMessage").textContent = "";
-  document.getElementById("loginForm").reset();
+  $("loginModal").style.display = "none";
+  $("loginForm").reset();
+  await updateSession({user:data.user});
 };
 
-document.getElementById("logoutBtn").onclick = async () => {
+$("logoutBtn").onclick = async () => {
   await db.auth.signOut();
+  await updateSession(null);
 };
 
-// ==================================
-// REALTIME DATABASE
-// ==================================
+// =======================================
+// TAMBAH PEKERJAAN
+// =======================================
+
+async function getOrCreateCompany(name) {
+  const {data:existing,error:searchError} = await db
+    .from("companies")
+    .select("id")
+    .eq("company_name",name)
+    .limit(1)
+    .maybeSingle();
+
+  if(searchError) throw searchError;
+  if(existing) return existing.id;
+
+  const {data,error} = await db
+    .from("companies")
+    .insert({company_name:name})
+    .select("id")
+    .single();
+
+  if(error) throw error;
+  return data.id;
+}
+
+$("packageForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if(!isAdmin) return alert("Akses Admin diperlukan.");
+
+  const button = $("packageForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  $("saveMessage").textContent = "Menyimpan pekerjaan...";
+
+  let packageId = null;
+
+  try {
+    const {data:work,error:workError} = await db
+      .from("work_packages")
+      .insert({
+        work_name:$("workName").value.trim(),
+        location:$("workLocation").value.trim() || null,
+        fiscal_year:Number($("fiscalYear").value) || null
+      })
+      .select("id")
+      .single();
+
+    if(workError) throw workError;
+    packageId = work.id;
+
+    const executorId = await getOrCreateCompany($("executor").value.trim());
+    const supervisorId = await getOrCreateCompany($("supervisor").value.trim());
+
+    const {error} = await db.from("assignments").insert([
+      {
+        package_id:packageId,
+        company_id:executorId,
+        role:"pelaksana",
+        manual_progress:0,
+        apbd_murni:false,
+        apbd_perubahan:false
+      },
+      {
+        package_id:packageId,
+        company_id:supervisorId,
+        role:"pengawas",
+        manual_progress:0,
+        apbd_murni:false,
+        apbd_perubahan:false
+      }
+    ]);
+
+    if(error) throw error;
+
+    $("packageForm").reset();
+    $("fiscalYear").value = new Date().getFullYear();
+    $("saveMessage").textContent = "Pekerjaan berhasil disimpan!";
+    await loadData();
+
+  } catch(error) {
+    console.error(error);
+
+    if(packageId) {
+      await db.from("work_packages").delete().eq("id",packageId);
+    }
+
+    $("saveMessage").textContent = "Gagal: " + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// =======================================
+// EDIT PROGRESS FISIK / PENGAWASAN
+// =======================================
+
+$("tableBody").addEventListener("click", e => {
+  const button = e.target.closest("[data-edit-progress]");
+  if(!button || !isAdmin) return;
+
+  $("editAssignmentId").value = button.dataset.editProgress;
+  $("editCompany").textContent = button.dataset.company;
+  $("editProgress").value = button.dataset.progress;
+  $("progressMessage").textContent = "";
+  $("progressModal").style.display = "flex";
+});
+
+$("closeProgress").onclick = () => {
+  $("progressModal").style.display = "none";
+};
+
+$("progressForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if(!isAdmin) return;
+
+  const id = $("editAssignmentId").value;
+  const value = Number($("editProgress").value);
+
+  if(!Number.isFinite(value) || value < 0 || value > 100) {
+    $("progressMessage").textContent = "Isi angka antara 0 sampai 100.";
+    return;
+  }
+
+  const button = $("progressForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const {data:old,error:readError} = await db
+      .from("assignments")
+      .select("manual_progress")
+      .eq("id",id)
+      .single();
+
+    if(readError) throw readError;
+
+    const {error} = await db
+      .from("assignments")
+      .update({manual_progress:value})
+      .eq("id",id);
+
+    if(error) throw error;
+
+    await db.from("progress_logs").insert({
+      assignment_id:id,
+      user_id:currentUser.id,
+      activity:"Perubahan progress",
+      old_value:String(old.manual_progress),
+      new_value:String(value)
+    });
+
+    $("progressMessage").textContent = "Progress berhasil diperbarui.";
+    await loadData();
+
+    setTimeout(() => {
+      $("progressModal").style.display = "none";
+    },500);
+
+  } catch(error) {
+    console.error(error);
+    $("progressMessage").textContent = "Gagal: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// =======================================
+// CHECKBOX APBD
+// =======================================
+
+$("tableBody").addEventListener("change", async e => {
+  const checkbox = e.target.closest("[data-apbd]");
+  if(!checkbox || !isAdmin) return;
+
+  const column = checkbox.dataset.apbd;
+  const id = checkbox.dataset.assignment;
+  const value = checkbox.checked;
+
+  checkbox.disabled = true;
+
+  try {
+    const {data:old,error:readError} = await db
+      .from("assignments")
+      .select(column)
+      .eq("id",id)
+      .single();
+
+    if(readError) throw readError;
+
+    const {error} = await db
+      .from("assignments")
+      .update({[column]:value})
+      .eq("id",id);
+
+    if(error) throw error;
+
+    await db.from("progress_logs").insert({
+      assignment_id:id,
+      user_id:currentUser.id,
+      activity:"Perubahan " + column,
+      old_value:String(old[column]),
+      new_value:String(value)
+    });
+
+    showMessage("Status APBD berhasil diperbarui.");
+
+  } catch(error) {
+    console.error(error);
+    alert("Gagal memperbarui APBD: " + error.message);
+    checkbox.checked = !value;
+  } finally {
+    checkbox.disabled = false;
+  }
+});
+
+// =======================================
+// REALTIME
+// =======================================
+
+function startRealtime() {
+  if(realtimeChannel) {
+    db.removeChannel(realtimeChannel);
+  }
+
+  realtimeChannel = db.channel("rjg-live-monitoring")
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"work_packages"
+    },loadData)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"companies"
+    },loadData)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"assignments"
+    },loadData)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"assignment_documents"
+    },loadData)
+    .subscribe();
+}
 
 db.auth.onAuthStateChange((event,session) => {
   setTimeout(() => updateSession(session),0);
 });
 
-const channel = db.channel("rjg-live-monitoring")
-  .on("postgres_changes", {
-    event:"*", schema:"public", table:"work_packages"
-  }, () => loadData())
-  .on("postgres_changes", {
-    event:"*", schema:"public", table:"assignments"
-  }, () => loadData())
-  .on("postgres_changes", {
-    event:"*", schema:"public", table:"companies"
-  }, () => loadData())
-  .on("postgres_changes", {
-    event:"*", schema:"public", table:"assignment_documents"
-  }, () => loadData())
-  .subscribe();
-
 db.auth.getSession().then(({data}) => {
   updateSession(data.session);
 });
 
+startRealtime();
+
 </script>
 </body>
-</html>
-
 </html>
