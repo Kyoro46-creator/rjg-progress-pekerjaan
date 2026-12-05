@@ -381,6 +381,9 @@ async function loadData() {
   }
 
   const progressMap = {};
+  (progress || []).forEach(p => {
+  progressMap[p.assignment_id] = p;
+});
   
 // =======================================
 // HITUNG DASHBOARD OTOMATIS
@@ -434,10 +437,7 @@ $("avgSupervision").textContent =
 $("avgDocuments").textContent =
   dashboardNumber(averageDocuments(assignments || []));
 
-  (progress || []).forEach(p => {
-    progressMap[p.assignment_id] = p;
-  });
-
+  
   const groups = {};
   (assignments || []).forEach(a => {
     if(!groups[a.package_id]) groups[a.package_id] = [];
