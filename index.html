@@ -72,6 +72,43 @@ footer {text-align:center;color:#64748b;padding:25px;font-size:12px}
 <body>
 
 <header>
+  
+<section class="panel" id="adminPanel" style="display:none">
+  <h2>Panel Admin</h2>
+  <p>Pengelolaan paket pekerjaan RAGAM JASA GROUP.</p>
+
+  <form id="packageForm">
+
+    <label>Nama Pekerjaan</label>
+    <input id="workName" type="text"
+      placeholder="Contoh: REHAB JALAN" required>
+
+    <label>Lokasi Pekerjaan</label>
+    <input id="workLocation" type="text"
+      placeholder="Lokasi pekerjaan">
+
+    <label>Tahun Anggaran</label>
+    <input id="fiscalYear" type="number"
+      value="2026" min="2000" max="2100">
+
+    <hr>
+
+    <h3>Perusahaan Pelaksana</h3>
+    <input id="executor" type="text"
+      placeholder="Nama perusahaan pelaksana" required>
+
+    <h3>Perusahaan Pengawas</h3>
+    <input id="supervisor" type="text"
+      placeholder="Nama perusahaan pengawas" required>
+
+    <button class="btn-blue" type="submit">
+      SIMPAN PEKERJAAN
+    </button>
+
+    <p id="saveMessage"></p>
+  </form>
+</section>
+
   <div>
     <h1>RAGAM JASA GROUP</h1>
     <p>LIVE MONITORING PROGRESS PEKERJAAN</p>
@@ -148,6 +185,129 @@ const db = window.supabase.createClient(
 );
 
 let isAdmin = false;
+
+// ==================================
+// TAMBAH PAKET PEKERJAAN
+// ==================================
+
+async function getOrCreateCompany(name) {
+  const { data: existing, error: searchError } = await db
+    .from("companies")
+    .select("id")
+    .eq("company_name", name)
+    .limit(1)
+    .maybeSingle();
+
+  if (searchError) throw searchError;
+  if (existing) return existing.id;
+
+  const { data, error } = await db
+    .from("companies")
+    .insert({ company_name: name })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+  return data.id;
+}
+
+document.getElementById("packageForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (!isAdmin) {
+    alert("Hanya Admin yang dapat menambahkan pekerjaan.");
+    return;
+  }
+
+  const button = this.querySelector('button[type="submit"]');
+  const output = document.getElementById("saveMessage");
+
+  button.disabled = true;
+  output.textContent = "Menyimpan pekerjaan...";
+
+  let packageId = null;
+
+  try {
+    const workName =
+      document.getElementById("workName").value.trim();
+
+    const location =
+      document.getElementById("workLocation").value.trim();
+
+    const year =
+      Number(document.getElementById("fiscalYear").value);
+
+    const executorName =
+      document.getElementById("executor").value.trim();
+
+    const supervisorName =
+      document.getElementById("supervisor").value.trim();
+
+    if (!workName || !executorName || !supervisorName) {
+      throw new Error("Lengkapi semua kolom wajib.");
+    }
+
+    const { data: work, error: workError } = await db
+      .from("work_packages")
+      .insert({
+        work_name: workName,
+        location: location || null,
+        fiscal_year: year || null
+      })
+      .select("id")
+      .single();
+
+    if (workError) throw workError;
+
+    packageId = work.id;
+
+    const executorId =
+      await getOrCreateCompany(executorName);
+
+    const supervisorId =
+      await getOrCreateCompany(supervisorName);
+
+    const { error: assignmentError } = await db
+      .from("assignments")
+      .insert([
+        {
+          package_id: packageId,
+          company_id: executorId,
+          role: "pelaksana",
+          manual_progress: 0
+        },
+        {
+          package_id: packageId,
+          company_id: supervisorId,
+          role: "pengawas",
+          manual_progress: 0
+        }
+      ]);
+
+    if (assignmentError) throw assignmentError;
+
+    output.textContent = "Paket pekerjaan berhasil disimpan!";
+
+    this.reset();
+    await loadData();
+
+  } catch(error) {
+    console.error(error);
+
+    // Bersihkan paket jika proses penyimpanan gagal.
+    if (packageId) {
+      await db.from("work_packages")
+        .delete()
+        .eq("id", packageId);
+    }
+
+    output.textContent = "Gagal menyimpan: " + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // ==================================
 // STATUS WEBSITE
@@ -287,6 +447,9 @@ async function updateSession(session) {
   const user = session?.user || null;
 
   isAdmin = user ? await checkAdmin(user) : false;
+  
+  document.getElementById("adminPanel").style.display =
+  isAdmin ? "block" : "none";
 
   document.getElementById("loginBtn").style.display =
     isAdmin ? "none" : "inline-block";
