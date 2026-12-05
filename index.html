@@ -572,10 +572,63 @@ $("loginForm").onsubmit = async e => {
   }
 };
 
-$("logoutBtn").onclick = async () => {
-  await db.auth.signOut();
-  await updateSession(null);
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+
+  $("loginMessage").textContent = "Memeriksa akun...";
+
+  const loginInput = $("email").value.trim();
+  const password = $("password").value;
+
+  // Normalisasi username agar tidak terpengaruh huruf besar,
+  // huruf kecil, spasi, atau tanda baca.
+  const normalizedLogin = loginInput
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  // Username alternatif untuk akun Admin
+  const usernameAliases = [
+    "rjngroup",
+    "rjnggroup"
+  ];
+
+  const loginEmail = usernameAliases.includes(normalizedLogin)
+    ? "nandaagus1046@gmail.com"
+    : loginInput;
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: loginEmail,
+      password: password
+    });
+
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
+
+    const allowed = await checkAdmin(data.user);
+
+    if (!allowed) {
+      await db.auth.signOut();
+      $("loginMessage").textContent =
+        "Akun belum terdaftar sebagai Admin.";
+      return;
+    }
+
+    $("loginModal").style.display = "none";
+    $("loginForm").reset();
+
+    await updateSession({ user: data.user });
+
+  } catch (error) {
+    console.error("Login error:", error);
+    $("loginMessage").textContent =
+      "Terjadi kesalahan saat login. Silakan coba lagi.";
+  }
 };
+
 
 // =======================================
 // TAMBAH PEKERJAAN
