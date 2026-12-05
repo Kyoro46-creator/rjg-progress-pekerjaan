@@ -592,7 +592,9 @@ $("loginForm").onsubmit = async e => {
   const loginInput = $("email").value.trim();
 const password = $("password").value;
 
-const loginEmail = loginInput.toLowerCase() === "rjngroup"
+const normalizedLogin = loginInput.replace(/\s/g, "").toLowerCase();
+
+const loginEmail = normalizedLogin === "rjngroup"
   ? "nandaagus1046@gmail.com"
   : loginInput;
 
