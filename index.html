@@ -128,4 +128,375 @@
     <br>Monitoring Pekerjaan
   </footer>
 </body>
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAGAM JASA GROUP | Monitoring Pekerjaan</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; padding:22px;
+  font-family:Arial,sans-serif;
+  background:#f1f4f8; color:#18314d;
+}
+header {
+  background:#12345a; color:white;
+  padding:25px; border-radius:10px;
+  display:flex; justify-content:space-between;
+  align-items:center; gap:15px; flex-wrap:wrap;
+}
+header h1 {margin:0 0 8px;font-size:26px}
+header p {margin:0;color:#d5e2ef}
+button {
+  border:0; border-radius:6px;
+  padding:10px 16px; cursor:pointer;
+  font-weight:bold;
+}
+.btn-white {background:white;color:#12345a}
+.btn-blue {background:#17436d;color:white}
+.btn-red {background:#dc3545;color:white}
+.panel {
+  background:white; padding:20px;
+  border-radius:10px; margin-top:20px;
+}
+.table-wrap {overflow-x:auto}
+table {
+  border-collapse:collapse;
+  width:100%; min-width:1100px;
+  text-align:center;
+}
+th,td {
+  border:1px solid #b8c3d1;
+  padding:12px 9px; font-size:13px;
+}
+thead th {background:#17436d;color:white}
+tbody tr:nth-child(even) {background:#f1f5f9}
+.company {text-align:left}
+.green {color:#15803d;font-weight:bold}
+.muted {color:#64748b}
+#message {padding:12px;background:#eaf2fb;border-radius:6px;margin:12px 0}
+.modal {
+  display:none; position:fixed; inset:0;
+  background:#0009; z-index:10;
+  justify-content:center; align-items:center;
+  padding:15px;
+}
+.modal-box {
+  background:white; padding:25px;
+  border-radius:10px; width:100%; max-width:400px;
+}
+input {
+  width:100%; padding:12px;
+  margin:8px 0 15px;
+  border:1px solid #cbd5e1; border-radius:6px;
+}
+footer {text-align:center;color:#64748b;padding:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>RAGAM JASA GROUP</h1>
+    <p>LIVE MONITORING PROGRESS PEKERJAAN</p>
+  </div>
+  <div>
+    <button class="btn-white" id="loginBtn">LOGIN ADMIN</button>
+    <button class="btn-white" id="logoutBtn" style="display:none">LOGOUT</button>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Monitoring Pekerjaan</h2>
+  <p>Daftar paket pekerjaan dan progress pemberkasan.</p>
+  <div id="message">Menghubungkan ke database...</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2">NO</th>
+          <th rowspan="2">NAMA PEKERJAAN</th>
+          <th rowspan="2">NAMA PERUSAHAAN</th>
+          <th colspan="2">PEKERJAAN</th>
+          <th colspan="2">APBD</th>
+          <th colspan="2">PEMBERKASAN</th>
+        </tr>
+        <tr>
+          <th>FISIK</th>
+          <th>PENGAWASAN</th>
+          <th>MURNI</th>
+          <th>PERUBAHAN</th>
+          <th>LINK PEMBERKASAN</th>
+          <th>PROGRESS</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="9">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h2>Login Admin</h2>
+    <form id="loginForm">
+      <label>Email Admin</label>
+      <input type="email" id="email" required>
+      <label>Password</label>
+      <input type="password" id="password" required>
+      <button class="btn-blue" type="submit">LOGIN</button>
+      <button class="btn-red" type="button" id="closeModal">BATAL</button>
+    </form>
+    <p id="loginMessage"></p>
+  </div>
+</div>
+
+<footer>
+  RAGAM JASA GROUP © 2026<br>
+  Monitoring Pekerjaan
+</footer>
+
+<script>
+// ==================================
+// KONFIGURASI SUPABASE
+// ==================================
+
+const SUPABASE_URL = "MASUKKAN_PROJECT_URL";
+const SUPABASE_KEY = "MASUKKAN_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let isAdmin = false;
+
+// ==================================
+// STATUS WEBSITE
+// ==================================
+
+function message(text) {
+  document.getElementById("message").textContent = text;
+}
+
+// ==================================
+// MEMUAT DATA MONITORING
+// ==================================
+
+async function loadData() {
+  message("Memuat data monitoring...");
+
+  const {data: assignments, error} = await db
+    .from("assignments")
+    .select(`
+      id,
+      package_id,
+      company_id,
+      role,
+      manual_progress,
+      apbd_murni,
+      apbd_perubahan,
+      work_packages(work_name),
+      companies(company_name)
+    `);
+
+  if(error) {
+    console.error(error);
+    message("Gagal mengambil data. Periksa konfigurasi database.");
+    return;
+  }
+
+  const {data: progress, error: progressError} = await db
+    .from("assignment_progress")
+    .select("assignment_id, document_progress, total_documents, uploaded_documents");
+
+  if(progressError) {
+    console.error(progressError);
+    message("Data pekerjaan terbaca, tetapi progress arsip gagal dimuat.");
+    return;
+  }
+
+  const progressMap = {};
+  (progress || []).forEach(item => {
+    progressMap[item.assignment_id] = item;
+  });
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  if(!assignments || assignments.length === 0) {
+    tbody.innerHTML = `
+      <tr><td colspan="9">Belum ada data pekerjaan.</td></tr>
+    `;
+    message("Database terhubung. Menunggu data pekerjaan.");
+    return;
+  }
+
+  const packages = {};
+
+  assignments.forEach(item => {
+    if(!packages[item.package_id]) {
+      packages[item.package_id] = [];
+    }
+    packages[item.package_id].push(item);
+  });
+
+  let number = 1;
+
+  Object.values(packages).forEach(items => {
+    items.forEach((item,index) => {
+      const role = item.role;
+      const progressInfo = progressMap[item.id] || {};
+      const documentProgress = progressInfo.document_progress ?? 0;
+
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${index === 0 ? number : ""}</td>
+        <td>${index === 0 ? escapeHTML(item.work_packages?.work_name || "-") : ""}</td>
+        <td class="company">${escapeHTML(item.companies?.company_name || "-")}</td>
+        <td>${role === "pelaksana" ? item.manual_progress + "%" : "-"}</td>
+        <td>${role === "pengawas" ? item.manual_progress + "%" : "-"}</td>
+        <td>${item.apbd_murni ?? 0}%</td>
+        <td>${item.apbd_perubahan ?? 0}%</td>
+        <td>
+          ${isAdmin ? "Admin" : "Arsip internal"}
+        </td>
+        <td class="green">${documentProgress}%</td>
+      `;
+
+      tbody.appendChild(row);
+    });
+
+    number++;
+  });
+
+  message("Database terhubung. Data berhasil diperbarui.");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// ==================================
+// LOGIN ADMIN
+// ==================================
+
+async function checkAdmin(user) {
+  if(!user) return false;
+
+  const {data,error} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error) {
+    console.error(error);
+    return false;
+  }
+
+  return !!data;
+}
+
+async function updateSession(session) {
+  const user = session?.user || null;
+
+  isAdmin = user ? await checkAdmin(user) : false;
+
+  document.getElementById("loginBtn").style.display =
+    isAdmin ? "none" : "inline-block";
+
+  document.getElementById("logoutBtn").style.display =
+    isAdmin ? "inline-block" : "none";
+
+  await loadData();
+}
+
+document.getElementById("loginBtn").onclick = () => {
+  document.getElementById("loginModal").style.display = "flex";
+};
+
+document.getElementById("closeModal").onclick = () => {
+  document.getElementById("loginModal").style.display = "none";
+};
+
+document.getElementById("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error) {
+    document.getElementById("loginMessage").textContent = error.message;
+    return;
+  }
+
+  if(!(await checkAdmin(data.user))) {
+    await db.auth.signOut();
+    document.getElementById("loginMessage").textContent =
+      "Akun ini belum terdaftar sebagai Admin.";
+    return;
+  }
+
+  document.getElementById("loginModal").style.display = "none";
+  document.getElementById("loginMessage").textContent = "";
+  document.getElementById("loginForm").reset();
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+};
+
+// ==================================
+// REALTIME DATABASE
+// ==================================
+
+db.auth.onAuthStateChange((event,session) => {
+  setTimeout(() => updateSession(session),0);
+});
+
+const channel = db.channel("rjg-live-monitoring")
+  .on("postgres_changes", {
+    event:"*", schema:"public", table:"work_packages"
+  }, () => loadData())
+  .on("postgres_changes", {
+    event:"*", schema:"public", table:"assignments"
+  }, () => loadData())
+  .on("postgres_changes", {
+    event:"*", schema:"public", table:"companies"
+  }, () => loadData())
+  .on("postgres_changes", {
+    event:"*", schema:"public", table:"assignment_documents"
+  }, () => loadData())
+  .subscribe();
+
+db.auth.getSession().then(({data}) => {
+  updateSession(data.session);
+});
+
+</script>
+</body>
+</html>
+
 </html>
