@@ -39,77 +39,22 @@ label{font-size:13px;font-weight:bold}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap}
 footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 @media(max-width:650px){body{padding:12px}.admin-grid{grid-template-columns:1fr}header h1{font-size:21px}}
-  
+
 /* DASHBOARD RINGKASAN */
-.dashboard-title {
-  margin: 0 0 5px;
-  color: #12345a;
+.dashboard-title{margin:0 0 5px;color:#12345a}
+.dashboard-subtitle{color:#64748b;font-size:13px;margin-bottom:18px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.dashboard-card{background:white;border:1px solid #dbe3ed;border-radius:10px;padding:20px;box-shadow:0 2px 6px #00000008}
+.dashboard-card .card-label{font-size:13px;color:#64748b;margin-bottom:12px}
+.dashboard-card .card-value{font-size:30px;font-weight:bold;color:#12345a}
+.dashboard-card .card-icon{font-size:23px;margin-bottom:12px}
+.dashboard-card .card-note{font-size:11px;color:#64748b;margin-top:7px}
+@media(max-width:800px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){
+.dashboard-grid{grid-template-columns:1fr 1fr;gap:8px}
+.dashboard-card{padding:12px}
+.dashboard-card .card-value{font-size:23px}
 }
-
-.dashboard-subtitle {
-  color: #64748b;
-  font-size: 13px;
-  margin-bottom: 18px;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-}
-
-.dashboard-card {
-  background: white;
-  border: 1px solid #dbe3ed;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 2px 6px #00000008;
-}
-
-.dashboard-card .card-label {
-  font-size: 13px;
-  color: #64748b;
-  margin-bottom: 12px;
-}
-
-.dashboard-card .card-value {
-  font-size: 30px;
-  font-weight: bold;
-  color: #12345a;
-}
-
-.dashboard-card .card-icon {
-  font-size: 23px;
-  margin-bottom: 12px;
-}
-
-.dashboard-card .card-note {
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 7px;
-}
-
-@media(max-width:800px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media(max-width:450px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .dashboard-card {
-    padding: 12px;
-  }
-
-  .dashboard-card .card-value {
-    font-size: 23px;
-  }
-}
-
 </style>
 </head>
 
@@ -127,7 +72,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 </header>
 
 <section class="panel" id="adminPanel" hidden>
-  <h2> PANEL ADMIN</h2>
+  <h2>PANEL ADMIN</h2>
   <p>Pengelolaan paket pekerjaan dan progress.</p>
 
   <h3>Tambah Paket Pekerjaan</h3>
@@ -163,13 +108,11 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 <!-- DASHBOARD RINGKASAN -->
 <section class="panel">
   <h2 class="dashboard-title">Dashboard Ringkasan Proyek</h2>
-
   <p class="dashboard-subtitle">
     Ringkasan kondisi seluruh pekerjaan RAGAM JASA GROUP.
   </p>
 
   <div class="dashboard-grid">
-
     <div class="dashboard-card">
       <div class="card-icon">📁</div>
       <div class="card-label">TOTAL PROYEK</div>
@@ -197,7 +140,6 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
       <div class="card-value" id="avgDocuments">0%</div>
       <div class="card-note">Kelengkapan arsip seluruh perusahaan</div>
     </div>
-
   </div>
 </section>
 
@@ -245,14 +187,12 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
     <h2>LOGIN ADMIN</h2>
     <form id="loginForm">
       <label>Email / Username</label>
-<input
-  type="text"
-  id="email"
-  placeholder="Masukkan RJNGroup atau email"
-  required
->
-<label>Password</label>
-<input type="password" id="password" required>
+      <input type="text" id="email"
+        placeholder="Masukkan RJNGroup atau email" required>
+
+      <label>Password</label>
+      <input type="password" id="password" required>
+
       <div class="modal-actions">
         <button class="btn-blue" type="submit">LOGIN</button>
         <button class="btn-red" type="button" id="closeLogin">BATAL</button>
@@ -280,7 +220,6 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   </div>
 </div>
 
-  
 <!-- MODAL PEMBERKASAN -->
 <div class="modal" id="docsModal">
   <div class="modal-box">
@@ -302,11 +241,8 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
       <h3>Tambah Jenis Berkas</h3>
       <form id="addDocumentForm">
         <label>Nama Berkas</label>
-        <input id="newDocumentName"
-          placeholder="Contoh: BAP" required>
-        <button class="btn-blue" type="submit">
-          + TAMBAH BERKAS
-        </button>
+        <input id="newDocumentName" placeholder="Contoh: BAP" required>
+        <button class="btn-blue" type="submit">+ TAMBAH BERKAS</button>
       </form>
     </div>
 
@@ -386,64 +322,69 @@ async function loadData() {
   }
 
   const progressMap = {};
+
   (progress || []).forEach(p => {
-  progressMap[p.assignment_id] = p;
-});
-  
-// =======================================
-// HITUNG DASHBOARD OTOMATIS
-// =======================================
+    progressMap[p.assignment_id] = p;
+  });
 
-const projectCount = new Set(
-  (assignments || []).map(a => a.package_id)
-).size;
+  // =======================================
+  // HITUNG DASHBOARD OTOMATIS
+  // =======================================
 
-const physicalData = (assignments || [])
-  .filter(a => a.role === "pelaksana");
+  const projectCount = new Set(
+    (assignments || []).map(a => a.package_id)
+  ).size;
 
-const supervisionData = (assignments || [])
-  .filter(a => a.role === "pengawas");
+  const physicalData = (assignments || [])
+    .filter(a => a.role === "pelaksana");
 
-function averageProgress(data) {
-  if(data.length === 0) return 0;
+  const supervisionData = (assignments || [])
+    .filter(a => a.role === "pengawas");
 
-  const total = data.reduce(
-    (sum, a) => sum + Number(a.manual_progress || 0),
-    0
-  );
+  function averageProgress(data) {
+    if(data.length === 0) return 0;
 
-  return total / data.length;
-}
+    const total = data.reduce(
+      (sum, a) => sum + Number(a.manual_progress || 0),
+      0
+    );
 
-function averageDocuments(data) {
-  if(data.length === 0) return 0;
+    return total / data.length;
+  }
 
-  const total = data.reduce(
-    (sum, a) => sum +
-      Number(progressMap[a.id]?.document_progress || 0),
-    0
-  );
+  function averageDocuments(data) {
+    if(data.length === 0) return 0;
 
-  return total / data.length;
-}
+    const total = data.reduce(
+      (sum, a) => sum +
+        Number(progressMap[a.id]?.document_progress || 0),
+      0
+    );
 
-function dashboardNumber(value) {
-  return Number(value.toFixed(1)) + "%";
-}
+    return total / data.length;
+  }
 
-$("totalProjects").textContent = projectCount;
+  function dashboardNumber(value) {
+    return Number(value.toFixed(1)) + "%";
+  }
 
-$("avgPhysical").textContent =
-  dashboardNumber(averageProgress(physicalData));
+  $("totalProjects").textContent = projectCount;
 
-$("avgSupervision").textContent =
-  dashboardNumber(averageProgress(supervisionData));
+  $("avgPhysical").textContent =
+    dashboardNumber(averageProgress(physicalData));
 
-$("avgDocuments").textContent =
-  dashboardNumber(averageDocuments(assignments || []));
+  $("avgSupervision").textContent =
+    dashboardNumber(averageProgress(supervisionData));
 
-  
+  $("avgDocuments").textContent =
+    dashboardNumber(averageDocuments(assignments || []));
+
+  // =======================================
+  // KELOMPOKKAN DATA PEKERJAAN
+  // =======================================
+
   const groups = {};
+
   (assignments || []).forEach(a => {
     if(!groups[a.package_id]) groups[a.package_id] = [];
     groups[a.package_id].push(a);
@@ -461,80 +402,80 @@ $("avgDocuments").textContent =
   }
 
   packageIds.forEach((packageId, index) => {
-  [...groups[packageId]]
-    .sort((a, b) => {
-      const order = {
-        pelaksana: 1,
-        pengawas: 2
-      };
+    [...groups[packageId]]
+      .sort((a, b) => {
+        const order = {
+          pelaksana: 1,
+          pengawas: 2
+        };
 
-      return order[a.role] - order[b.role];
-    })
-    .forEach((a, rowIndex) => {
-      const isExecutor = a.role === "pelaksana";
-      const p = progressMap[a.id] || {};
-      const documentProgress = Number(p.document_progress || 0);
+        return order[a.role] - order[b.role];
+      })
+      .forEach((a, rowIndex) => {
+        const isExecutor = a.role === "pelaksana";
+        const p = progressMap[a.id] || {};
+        const documentProgress = Number(p.document_progress || 0);
 
-      const progressCell = isAdmin
-        ? `<button class="progress-btn"
-             data-edit-progress="${escapeHTML(a.id)}"
-             data-company="${escapeHTML(a.companies?.company_name || "")}"
-             data-progress="${Number(a.manual_progress || 0)}">
-             ${Number(a.manual_progress || 0)}%
-           </button>`
-        : `${Number(a.manual_progress || 0)}%`;
+        const progressCell = isAdmin
+          ? `<button class="progress-btn"
+               data-edit-progress="${escapeHTML(a.id)}"
+               data-company="${escapeHTML(a.companies?.company_name || "")}"
+               data-progress="${Number(a.manual_progress || 0)}">
+               ${Number(a.manual_progress || 0)}%
+             </button>`
+          : `${Number(a.manual_progress || 0)}%`;
 
-      function apbdCell(column) {
-        const checked = a[column] === true;
+        function apbdCell(column) {
+          const checked = a[column] === true;
 
-        if(isAdmin) {
-          return `<input class="check-cell" type="checkbox"
-            data-apbd="${column}"
-            data-assignment="${escapeHTML(a.id)}"
-            ${checked ? "checked" : ""}>`;
+          if(isAdmin) {
+            return `<input class="check-cell" type="checkbox"
+              data-apbd="${column}"
+              data-assignment="${escapeHTML(a.id)}"
+              ${checked ? "checked" : ""}>`;
+          }
+
+          return checked
+            ? '<span class="check-display">✓</span>'
+            : '<span class="muted">-</span>';
         }
 
-        return checked
-          ? '<span class="check-display">✓</span>'
-          : '<span class="muted">-</span>';
-      }
+        const row = document.createElement("tr");
 
-      const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${rowIndex === 0 ? index + 1 : ""}</td>
+          <td>${rowIndex === 0
+            ? escapeHTML(a.work_packages?.work_name || "-")
+            : ""}</td>
 
-      row.innerHTML = `
-        <td>${rowIndex === 0 ? index + 1 : ""}</td>
-        <td>${rowIndex === 0
-          ? escapeHTML(a.work_packages?.work_name || "-")
-          : ""}</td>
-        
-<td class="company">
-  ${escapeHTML(a.companies?.company_name || "-")}
+          <td class="company">
+            ${escapeHTML(a.companies?.company_name || "-")}
 
-  ${isAdmin ? `
-    <button class="progress-btn"
-      data-edit-company="${escapeHTML(a.company_id)}"
-      data-company-name="${escapeHTML(a.companies?.company_name || "")}">
-      EDIT
-    </button>
-  ` : ""}
-</td>
+            ${isAdmin ? `
+              <button class="progress-btn"
+                data-edit-company="${escapeHTML(a.company_id)}"
+                data-company-name="${escapeHTML(a.companies?.company_name || "")}">
+                EDIT
+              </button>
+            ` : ""}
+          </td>
 
-        <td>${isExecutor ? progressCell : "-"}</td>
-        <td>${!isExecutor ? progressCell : "-"}</td>
-        <td>${apbdCell("apbd_murni")}</td>
-        <td>${apbdCell("apbd_perubahan")}</td>
-        <td>
-  <button class="progress-btn"
-    data-open-docs="${escapeHTML(a.id)}"
-    data-company="${escapeHTML(a.companies?.company_name || "")}">
-    BUKA PEMBERKASAN
-  </button>
-</td>
-        <td class="green">${documentProgress}%</td>
-      `;
+          <td>${isExecutor ? progressCell : "-"}</td>
+          <td>${!isExecutor ? progressCell : "-"}</td>
+          <td>${apbdCell("apbd_murni")}</td>
+          <td>${apbdCell("apbd_perubahan")}</td>
+          <td>
+            <button class="progress-btn"
+              data-open-docs="${escapeHTML(a.id)}"
+              data-company="${escapeHTML(a.companies?.company_name || "")}">
+              BUKA PEMBERKASAN
+            </button>
+          </td>
+          <td class="green">${documentProgress}%</td>
+        `;
 
-      tbody.appendChild(row);
-    });
+        tbody.appendChild(row);
+      });
   });
 
   showMessage("Database terhubung. Data berhasil diperbarui.");
@@ -584,7 +525,6 @@ $("closeLogin").onclick = () => {
   $("loginModal").style.display = "none";
 };
 
-
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
 
@@ -593,71 +533,43 @@ $("loginForm").onsubmit = async e => {
   const loginInput = $("email").value.trim();
   const password = $("password").value;
 
-  const normalizedLogin = loginInput
-    .replace(/\s+/g, "")
-    .toLowerCase();
+  // Username alias: RJNGroup, rjngroup, or RJNGROUP
+  const normalizedLogin = loginInput.replace(/\s+/g, "").toLowerCase();
 
-  let loginEmail = loginInput;
+  const loginEmail = normalizedLogin === "rjngroup"
+    ? "nandaagus1046@gmail.com"
+    : loginInput;
 
-  if (normalizedLogin === "rjngroup") {
-    loginEmail = "nandaagus1046@gmail.com";
-    console.log("USERNAME RJNGROUP TERDETEKSI");
-  }
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: loginEmail,
+      password: password
+    });
 
-  console.log("Email tujuan login:", loginEmail);
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: loginEmail,
-    password: password
-  });
+    const allowed = await checkAdmin(data.user);
 
-  if (error) {
-    $("loginMessage").textContent = error.message;
-    return;
-  }
+    if (!allowed) {
+      await db.auth.signOut();
+      $("loginMessage").textContent =
+        "Akun belum terdaftar sebagai Admin.";
+      return;
+    }
 
-  const allowed = await checkAdmin(data.user);
+    $("loginModal").style.display = "none";
+    $("loginForm").reset();
 
-  if (!allowed) {
-    await db.auth.signOut();
+    await updateSession({ user: data.user });
+
+  } catch (error) {
+    console.error("Login error:", error);
     $("loginMessage").textContent =
-      "Akun belum terdaftar sebagai Admin.";
-    return;
+      "Terjadi kesalahan saat login. Silakan coba lagi.";
   }
-
-  $("loginModal").style.display = "none";
-  $("loginForm").reset();
-
-  await updateSession({ user: data.user });
-};
-
-
-
-if (normalizedLogin === "rjngroup") {
-  loginEmail = "nandaagus1046@gmail.com";
-  console.log("USERNAME RJNGROUP TERDETEKSI");
-} else {
-  console.log("LOGIN MENGGUNAKAN EMAIL");
-}
-
-console.log("Email tujuan login:", loginEmail);
-
-  if(error) {
-    $("loginMessage").textContent = error.message;
-    return;
-  }
-
-  const allowed = await checkAdmin(data.user);
-
-  if(!allowed) {
-    await db.auth.signOut();
-    $("loginMessage").textContent = "Akun belum terdaftar sebagai Admin.";
-    return;
-  }
-
-  $("loginModal").style.display = "none";
-  $("loginForm").reset();
-  await updateSession({user:data.user});
 };
 
 $("logoutBtn").onclick = async () => {
