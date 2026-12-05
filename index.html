@@ -492,9 +492,19 @@ $("avgDocuments").textContent =
         <td>${rowIndex === 0
           ? escapeHTML(a.work_packages?.work_name || "-")
           : ""}</td>
-        <td class="company">
-          ${escapeHTML(a.companies?.company_name || "-")}
-        </td>
+        
+<td class="company">
+  ${escapeHTML(a.companies?.company_name || "-")}
+
+  ${isAdmin ? `
+    <button class="progress-btn"
+      data-edit-company="${escapeHTML(a.company_id)}"
+      data-company-name="${escapeHTML(a.companies?.company_name || "")}">
+      EDIT
+    </button>
+  ` : ""}
+</td>
+
         <td>${isExecutor ? progressCell : "-"}</td>
         <td>${!isExecutor ? progressCell : "-"}</td>
         <td>${apbdCell("apbd_murni")}</td>
