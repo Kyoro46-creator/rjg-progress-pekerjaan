@@ -55,6 +55,9 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 .dashboard-card{padding:12px}
 .dashboard-card .card-value{font-size:23px}
 }
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.filter-bar label{font-size:13px;font-weight:bold}
+.filter-bar select{min-width:240px;max-width:100%;padding:10px 12px;border:1px solid #b8c3d1;border-radius:6px;background:#fff;color:#18314d;font:inherit}
 .print-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}
 .btn-print{background:#17436d;color:#fff}
 .btn-pdf{background:#b42318;color:#fff}
@@ -62,7 +65,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   @page{size:A4 landscape;margin:10mm}
   body{padding:0!important;background:#fff!important;color:#111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   header{border-radius:0;padding:14px 18px;margin-bottom:10px;break-inside:avoid}
-  header button,.print-actions,#adminPanel,#message,footer button,.modal{display:none!important}
+  header button,.print-actions,.filter-bar,#adminPanel,#message,footer button,.modal{display:none!important}
   .panel{margin:8px 0;padding:12px;border:1px solid #cbd5e1;border-radius:0;box-shadow:none;break-inside:avoid-page}
   .dashboard-grid{grid-template-columns:repeat(4,1fr)!important;gap:8px}
   .dashboard-card{padding:10px;box-shadow:none;break-inside:avoid}
@@ -200,6 +203,13 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 <section class="panel">
   <h2>Monitoring Pekerjaan</h2>
   <p>Daftar paket pekerjaan dan progress pemberkasan. Pekerjaan perusahaan eksternal tetap ditampilkan, tetapi tidak masuk perhitungan dashboard RJG.</p>
+
+  <div class="filter-bar">
+    <label for="companyFilter">FILTER NAMA PERUSAHAAN:</label>
+    <select id="companyFilter">
+      <option value="">SEMUA PERUSAHAAN</option>
+    </select>
+  </div>
 
   <div class="print-actions">
     <button type="button" class="btn-print" id="printReportBtn">🖨️ PRINT</button>
@@ -357,6 +367,7 @@ const db = window.supabase.createClient(
 let isAdmin = false;
 let currentUser = null;
 let realtimeChannel = null;
+let selectedCompanyFilter = "";
 
 const $ = id => document.getElementById(id);
 
@@ -505,12 +516,41 @@ async function loadData() {
     dashboardNumber(averageDocuments(rjgAssignments));
 
   // =======================================
-  // KELOMPOKKAN DATA PEKERJAAN
+  // FILTER NAMA PERUSAHAAN (TABEL SAJA)
+  // =======================================
+
+  const companyFilter = $("companyFilter");
+  const availableCompanies = [...new Set(
+    (assignments || []).map(a => a.companies?.company_name).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "id", {sensitivity:"base"}));
+
+  const previousFilter = selectedCompanyFilter;
+  companyFilter.innerHTML = '<option value="">SEMUA PERUSAHAAN</option>';
+  availableCompanies.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    companyFilter.appendChild(option);
+  });
+
+  if (availableCompanies.includes(previousFilter)) {
+    companyFilter.value = previousFilter;
+  } else {
+    selectedCompanyFilter = "";
+    companyFilter.value = "";
+  }
+
+  const visibleAssignments = selectedCompanyFilter
+    ? (assignments || []).filter(a => a.companies?.company_name === selectedCompanyFilter)
+    : (assignments || []);
+
+  // =======================================
+  // KELOMPOKKAN DATA PEKERJAAN YANG TAMPIL
   // =======================================
 
   const groups = {};
 
-  (assignments || []).forEach(a => {
+  visibleAssignments.forEach(a => {
     if(!groups[a.package_id]) groups[a.package_id] = [];
     groups[a.package_id].push(a);
   });
@@ -530,8 +570,8 @@ async function loadData() {
   });
 
   if(packageIds.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10">Belum ada pekerjaan.</td></tr>';
-    showMessage("Database terhubung. Menunggu data pekerjaan.");
+    tbody.innerHTML = `<tr><td colspan="10">${selectedCompanyFilter ? "Tidak ada pekerjaan untuk perusahaan ini." : "Belum ada pekerjaan."}</td></tr>`;
+    showMessage(selectedCompanyFilter ? "Filter perusahaan aktif." : "Database terhubung. Menunggu data pekerjaan.");
     return;
   }
 
@@ -1291,6 +1331,15 @@ function startRealtime() {
     },loadData)
     .subscribe();
 }
+
+// =======================================
+// FILTER NAMA PERUSAHAAN
+// =======================================
+
+$("companyFilter").addEventListener("change", () => {
+  selectedCompanyFilter = $("companyFilter").value;
+  loadData();
+});
 
 // =======================================
 // PRINT DAN CONVERT TO PDF
