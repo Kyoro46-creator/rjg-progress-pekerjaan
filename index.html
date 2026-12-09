@@ -113,7 +113,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 <section class="panel">
   <h2 class="dashboard-title">Dashboard Ringkasan Proyek</h2>
   <p class="dashboard-subtitle">
-    Ringkasan kondisi seluruh pekerjaan RAGAM JASA GROUP.
+    Ringkasan hanya menghitung pekerjaan dari perusahaan dalam ruang lingkup RAGAM JASA GROUP.
   </p>
 
   <div class="dashboard-grid">
@@ -149,7 +149,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 
 <section class="panel">
   <h2>Monitoring Pekerjaan</h2>
-  <p>Daftar paket pekerjaan dan progress pemberkasan.</p>
+  <p>Daftar paket pekerjaan dan progress pemberkasan. Pekerjaan perusahaan eksternal tetap ditampilkan, tetapi tidak masuk perhitungan dashboard RJG.</p>
 
   <div class="status" id="message">Menghubungkan ke database...</div>
 
@@ -351,17 +351,51 @@ async function loadData() {
   });
 
   // =======================================
-  // HITUNG DASHBOARD OTOMATIS
+  // RUANG LINGKUP PERUSAHAAN INTERNAL RJG
+  // =======================================
+
+  const rjgCompanyNames = new Set([
+    "cv mojo joyo",
+    "cv aryaguna perkasa",
+    "pt mahameru green space",
+    "cv ragam jasa nusantara",
+    "cv expose estetika engineering",
+    "cv ragam jasa propertindo"
+  ]);
+
+  function normalizeCompanyName(name) {
+    return String(name || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  const rjgCompanyKeys = new Set(
+    [...rjgCompanyNames].map(normalizeCompanyName)
+  );
+
+  function isRjgCompany(name) {
+    return rjgCompanyKeys.has(normalizeCompanyName(name));
+  }
+
+  // Data eksternal tetap ditampilkan pada tabel monitoring,
+  // tetapi seluruh statistik dashboard hanya memakai assignment internal RJG.
+  const rjgAssignments = (assignments || []).filter(a =>
+    isRjgCompany(a.companies?.company_name)
+  );
+
+  // =======================================
+  // HITUNG DASHBOARD OTOMATIS (INTERNAL RJG)
   // =======================================
 
   const projectCount = new Set(
-    (assignments || []).map(a => a.package_id)
+    rjgAssignments.map(a => a.package_id)
   ).size;
 
-  const physicalData = (assignments || [])
+  const physicalData = rjgAssignments
     .filter(a => a.role === "pelaksana");
 
-  const supervisionData = (assignments || [])
+  const supervisionData = rjgAssignments
     .filter(a => a.role === "pengawas");
 
   function averageProgress(data) {
@@ -400,7 +434,7 @@ async function loadData() {
     dashboardNumber(averageProgress(supervisionData));
 
   $("avgDocuments").textContent =
-    dashboardNumber(averageDocuments(assignments || []));
+    dashboardNumber(averageDocuments(rjgAssignments));
 
   // =======================================
   // KELOMPOKKAN DATA PEKERJAAN
