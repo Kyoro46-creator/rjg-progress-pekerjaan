@@ -520,13 +520,13 @@ async function loadData() {
           <td>${rowIndex === 0
             ? escapeHTML(a.work_packages?.work_name || "-")
             : ""}</td>
-          <td>${rowIndex === 0
-            ? `${escapeHTML(formatContractDate(a.work_packages?.contract_date))}
-              ${isAdmin ? `<br><button class="progress-btn"
-                data-edit-contract-date="${escapeHTML(a.package_id)}"
-                data-contract-date="${escapeHTML(a.work_packages?.contract_date || "") }"
-                data-work-name="${escapeHTML(a.work_packages?.work_name || "")}">EDIT</button>` : ""}`
-            : ""}</td>
+          <td>
+            ${escapeHTML(formatContractDate(a.work_packages?.contract_date))}
+            ${rowIndex === 0 && isAdmin ? `<br><button class="progress-btn"
+              data-edit-contract-date="${escapeHTML(a.package_id)}"
+              data-contract-date="${escapeHTML(a.work_packages?.contract_date || "") }"
+              data-work-name="${escapeHTML(a.work_packages?.work_name || "")}">EDIT</button>` : ""}
+          </td>
 
           <td class="company">
             ${escapeHTML(a.companies?.company_name || "-")}
