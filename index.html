@@ -225,6 +225,24 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   </div>
 </div>
 
+<!-- EDIT TANGGAL KONTRAK MODAL -->
+<div class="modal" id="contractDateModal">
+  <div class="modal-box">
+    <h2>Edit Tanggal Kontrak</h2>
+    <p id="editContractWork" class="muted"></p>
+    <form id="contractDateForm">
+      <input type="hidden" id="editContractPackageId">
+      <label>Tanggal Kontrak</label>
+      <input id="editContractDate" type="date" required>
+      <div class="modal-actions">
+        <button class="btn-blue" type="submit">SIMPAN TANGGAL</button>
+        <button class="btn-red" type="button" id="closeContractDate">BATAL</button>
+      </div>
+    </form>
+    <p id="contractDateMessage"></p>
+  </div>
+</div>
+
 <!-- MODAL PEMBERKASAN -->
 <div class="modal" id="docsModal">
   <div class="modal-box">
@@ -469,7 +487,11 @@ async function loadData() {
             ? escapeHTML(a.work_packages?.work_name || "-")
             : ""}</td>
           <td>${rowIndex === 0
-            ? escapeHTML(formatContractDate(a.work_packages?.contract_date))
+            ? `${escapeHTML(formatContractDate(a.work_packages?.contract_date))}
+              ${isAdmin ? `<br><button class="progress-btn"
+                data-edit-contract-date="${escapeHTML(a.package_id)}"
+                data-contract-date="${escapeHTML(a.work_packages?.contract_date || "") }"
+                data-work-name="${escapeHTML(a.work_packages?.work_name || "")}">EDIT</button>` : ""}`
             : ""}</td>
 
           <td class="company">
@@ -735,6 +757,58 @@ $("packageForm").onsubmit = async e => {
 
     $("saveMessage").textContent = "Gagal: " + error.message;
 
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// =======================================
+// EDIT TANGGAL KONTRAK
+// =======================================
+
+$("tableBody").addEventListener("click", e => {
+  const button = e.target.closest("[data-edit-contract-date]");
+  if(!button || !isAdmin) return;
+
+  $("editContractPackageId").value = button.dataset.editContractDate;
+  $("editContractDate").value = button.dataset.contractDate || "";
+  $("editContractWork").textContent = button.dataset.workName || "";
+  $("contractDateMessage").textContent = "";
+  $("contractDateModal").style.display = "flex";
+});
+
+$("closeContractDate").onclick = () => {
+  $("contractDateModal").style.display = "none";
+};
+
+$("contractDateForm").onsubmit = async e => {
+  e.preventDefault();
+  if(!isAdmin) return;
+
+  const packageId = $("editContractPackageId").value;
+  const contractDate = $("editContractDate").value;
+  if(!packageId || !contractDate) return;
+
+  const button = $("contractDateForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  $("contractDateMessage").textContent = "Menyimpan tanggal kontrak...";
+
+  try {
+    const {error} = await db
+      .from("work_packages")
+      .update({contract_date:contractDate})
+      .eq("id",packageId);
+
+    if(error) throw error;
+
+    $("contractDateMessage").textContent = "Tanggal kontrak berhasil diperbarui.";
+    await loadData();
+    setTimeout(() => {
+      $("contractDateModal").style.display = "none";
+    },500);
+  } catch(error) {
+    console.error(error);
+    $("contractDateMessage").textContent = "Gagal: " + error.message;
   } finally {
     button.disabled = false;
   }
