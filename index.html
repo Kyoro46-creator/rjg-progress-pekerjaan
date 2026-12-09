@@ -92,8 +92,12 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
         <input id="fiscalYear" type="number" value="2026">
       </div>
       <div>
-        <label>Tanggal Kontrak *</label>
-        <input id="contractDate" type="date" required>
+        <label>Tanggal Kontrak Pekerjaan Fisik *</label>
+        <input id="physicalContractDate" type="date" required>
+      </div>
+      <div>
+        <label>Tanggal Kontrak Pengawasan *</label>
+        <input id="supervisionContractDate" type="date" required>
       </div>
       <div>
         <label>Perusahaan Pelaksana *</label>
@@ -231,8 +235,8 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
     <h2>Edit Tanggal Kontrak</h2>
     <p id="editContractWork" class="muted"></p>
     <form id="contractDateForm">
-      <input type="hidden" id="editContractPackageId">
-      <label>Tanggal Kontrak</label>
+      <input type="hidden" id="editContractAssignmentId">
+      <label id="editContractRoleLabel">Tanggal Kontrak</label>
       <input id="editContractDate" type="date" required>
       <div class="modal-actions">
         <button class="btn-blue" type="submit">SIMPAN TANGGAL</button>
@@ -321,6 +325,7 @@ async function loadData() {
       package_id,
       company_id,
       role,
+      contract_date,
       manual_progress,
       apbd_murni,
       apbd_perubahan,
@@ -451,8 +456,8 @@ async function loadData() {
   tbody.innerHTML = "";
 
   const packageIds = Object.keys(groups).sort((idA, idB) => {
-    const dateA = groups[idA][0]?.work_packages?.contract_date || "";
-    const dateB = groups[idB][0]?.work_packages?.contract_date || "";
+    const dateA = groups[idA].map(a => a.contract_date || a.work_packages?.contract_date || "").filter(Boolean).sort()[0] || "";
+    const dateB = groups[idB].map(a => a.contract_date || a.work_packages?.contract_date || "").filter(Boolean).sort()[0] || "";
 
     if (!dateA && !dateB) return 0;
     if (!dateA) return 1;
@@ -521,10 +526,11 @@ async function loadData() {
             ? escapeHTML(a.work_packages?.work_name || "-")
             : ""}</td>
           <td>
-            ${escapeHTML(formatContractDate(a.work_packages?.contract_date))}
-            ${rowIndex === 0 && isAdmin ? `<br><button class="progress-btn"
-              data-edit-contract-date="${escapeHTML(a.package_id)}"
-              data-contract-date="${escapeHTML(a.work_packages?.contract_date || "") }"
+            ${escapeHTML(formatContractDate(a.contract_date || a.work_packages?.contract_date))}
+            ${isAdmin ? `<br><button class="progress-btn"
+              data-edit-contract-date="${escapeHTML(a.id)}"
+              data-contract-date="${escapeHTML(a.contract_date || a.work_packages?.contract_date || "")}"
+              data-contract-role="${isExecutor ? "PEKERJAAN FISIK" : "PENGAWASAN"}"
               data-work-name="${escapeHTML(a.work_packages?.work_name || "")}">EDIT</button>` : ""}
           </td>
 
@@ -744,7 +750,7 @@ $("packageForm").onsubmit = async e => {
         work_name:$("workName").value.trim(),
         location:$("workLocation").value.trim() || null,
         fiscal_year:Number($("fiscalYear").value) || null,
-        contract_date:$("contractDate").value
+        contract_date:$("physicalContractDate").value
       })
       .select("id")
       .single();
@@ -760,6 +766,7 @@ $("packageForm").onsubmit = async e => {
         package_id:packageId,
         company_id:executorId,
         role:"pelaksana",
+        contract_date:$("physicalContractDate").value,
         manual_progress:0,
         apbd_murni:false,
         apbd_perubahan:false
@@ -768,6 +775,7 @@ $("packageForm").onsubmit = async e => {
         package_id:packageId,
         company_id:supervisorId,
         role:"pengawas",
+        contract_date:$("supervisionContractDate").value,
         manual_progress:0,
         apbd_murni:false,
         apbd_perubahan:false
@@ -778,7 +786,8 @@ $("packageForm").onsubmit = async e => {
 
     $("packageForm").reset();
     $("fiscalYear").value = new Date().getFullYear();
-    $("contractDate").value = "";
+    $("physicalContractDate").value = "";
+    $("supervisionContractDate").value = "";
     $("saveMessage").textContent = "Pekerjaan berhasil disimpan!";
     await loadData();
 
@@ -804,8 +813,9 @@ $("tableBody").addEventListener("click", e => {
   const button = e.target.closest("[data-edit-contract-date]");
   if(!button || !isAdmin) return;
 
-  $("editContractPackageId").value = button.dataset.editContractDate;
+  $("editContractAssignmentId").value = button.dataset.editContractDate;
   $("editContractDate").value = button.dataset.contractDate || "";
+  $("editContractRoleLabel").textContent = "Tanggal Kontrak " + (button.dataset.contractRole || "");
   $("editContractWork").textContent = button.dataset.workName || "";
   $("contractDateMessage").textContent = "";
   $("contractDateModal").style.display = "flex";
@@ -819,9 +829,9 @@ $("contractDateForm").onsubmit = async e => {
   e.preventDefault();
   if(!isAdmin) return;
 
-  const packageId = $("editContractPackageId").value;
+  const assignmentId = $("editContractAssignmentId").value;
   const contractDate = $("editContractDate").value;
-  if(!packageId || !contractDate) return;
+  if(!assignmentId || !contractDate) return;
 
   const button = $("contractDateForm").querySelector('button[type="submit"]');
   button.disabled = true;
@@ -829,9 +839,9 @@ $("contractDateForm").onsubmit = async e => {
 
   try {
     const {error} = await db
-      .from("work_packages")
+      .from("assignments")
       .update({contract_date:contractDate})
-      .eq("id",packageId);
+      .eq("id",assignmentId);
 
     if(error) throw error;
 
