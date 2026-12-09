@@ -68,8 +68,33 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   .dashboard-card{padding:10px;box-shadow:none;break-inside:avoid}
   .dashboard-card .card-value{font-size:20px}
   .table-wrap{overflow:visible!important}
-  table{width:100%!important;min-width:0!important;table-layout:auto;font-size:8pt}
-  th,td{font-size:8pt!important;padding:5px 4px!important;overflow-wrap:anywhere}
+  table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:7pt}
+  col.print-col-no{width:3%}
+  col.print-col-work{width:25%}
+  col.print-col-date{width:8%}
+  col.print-col-company{width:17%}
+  col.print-col-physical{width:5.5%}
+  col.print-col-supervision{width:9%}
+  col.print-col-apbd{width:5.5%}
+  col.print-col-apbd-change{width:8%}
+  col.print-col-docs{width:13%}
+  col.print-col-progress{width:6%}
+  /* Header cetak dijaga tetap satu baris; lebar kolom diatur agar muat A4 landscape. */
+  thead th{
+    font-size:7pt!important;
+    line-height:1.15!important;
+    padding:5px 2px!important;
+    white-space:nowrap!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
+  th,td{
+    font-size:7pt!important;
+    padding:5px 3px!important;
+    overflow-wrap:break-word;
+  }
+  tbody td{word-break:normal}
   thead{display:table-header-group}
   tr{break-inside:avoid;page-break-inside:avoid}
   button{display:none!important}
@@ -173,7 +198,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 
 <section class="panel">
   <h2>Monitoring Pekerjaan</h2>
-  <p>Data Dapat Berubah Sewaktu - Waktu Tergantung Update Pekerjaan.</p>
+  <p>Daftar paket pekerjaan dan progress pemberkasan. Pekerjaan perusahaan eksternal tetap ditampilkan, tetapi tidak masuk perhitungan dashboard RJG.</p>
 
   <div class="print-actions">
     <button type="button" class="btn-print" id="printReportBtn">🖨️ PRINT</button>
@@ -184,6 +209,18 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
 
   <div class="table-wrap">
     <table>
+      <colgroup>
+        <col class="print-col-no">
+        <col class="print-col-work">
+        <col class="print-col-date">
+        <col class="print-col-company">
+        <col class="print-col-physical">
+        <col class="print-col-supervision">
+        <col class="print-col-apbd">
+        <col class="print-col-apbd-change">
+        <col class="print-col-docs">
+        <col class="print-col-progress">
+      </colgroup>
       <thead>
         <tr>
           <th rowspan="2">NO</th>
