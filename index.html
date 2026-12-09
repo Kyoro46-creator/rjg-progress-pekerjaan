@@ -70,18 +70,19 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   .table-wrap{overflow:visible!important}
   table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:7pt}
   col.print-col-no{width:3%}
-  col.print-col-work{width:25%}
-  col.print-col-date{width:8%}
-  col.print-col-company{width:17%}
+  col.print-col-work{width:23%}
+  col.print-col-date{width:11%}
+  col.print-col-company{width:16%}
   col.print-col-physical{width:5.5%}
-  col.print-col-supervision{width:9%}
-  col.print-col-apbd{width:5.5%}
-  col.print-col-apbd-change{width:8%}
+  col.print-col-supervision{width:8.5%}
+  col.print-col-apbd{width:5%}
+  col.print-col-apbd-change{width:7%}
   col.print-col-docs{width:13%}
   col.print-col-progress{width:6%}
-  /* Header cetak dijaga tetap satu baris; lebar kolom diatur agar muat A4 landscape. */
+  /* Header cetak dijaga tetap satu baris; kolom tanggal diberi ruang ekstra. */
+  thead th.print-date-heading{font-size:8pt!important;letter-spacing:-.15px}
   thead th{
-    font-size:7pt!important;
+    font-size:7.5pt!important;
     line-height:1.15!important;
     padding:5px 2px!important;
     white-space:nowrap!important;
@@ -225,7 +226,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
         <tr>
           <th rowspan="2">NO</th>
           <th rowspan="2">NAMA PEKERJAAN</th>
-          <th rowspan="2">TANGGAL KONTRAK</th>
+          <th rowspan="2" class="print-date-heading">TANGGAL KONTRAK</th>
           <th rowspan="2">NAMA PERUSAHAAN</th>
           <th colspan="2">PEKERJAAN</th>
           <th colspan="2">APBD</th>
