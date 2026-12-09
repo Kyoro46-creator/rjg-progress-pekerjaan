@@ -92,6 +92,10 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
         <input id="fiscalYear" type="number" value="2026">
       </div>
       <div>
+        <label>Tanggal Kontrak *</label>
+        <input id="contractDate" type="date" required>
+      </div>
+      <div>
         <label>Perusahaan Pelaksana *</label>
         <input id="executor" required placeholder="Nama perusahaan">
       </div>
@@ -155,6 +159,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
         <tr>
           <th rowspan="2">NO</th>
           <th rowspan="2">NAMA PEKERJAAN</th>
+          <th rowspan="2">TANGGAL KONTRAK</th>
           <th rowspan="2">NAMA PERUSAHAAN</th>
           <th colspan="2">PEKERJAAN</th>
           <th colspan="2">APBD</th>
@@ -170,7 +175,7 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
         </tr>
       </thead>
       <tbody id="tableBody">
-        <tr><td colspan="9">Memuat data...</td></tr>
+        <tr><td colspan="10">Memuat data...</td></tr>
       </tbody>
     </table>
   </div>
@@ -301,7 +306,7 @@ async function loadData() {
       manual_progress,
       apbd_murni,
       apbd_perubahan,
-      work_packages(work_name),
+      work_packages(work_name,contract_date),
       companies(company_name)
     `);
 
@@ -393,12 +398,28 @@ async function loadData() {
   const tbody = $("tableBody");
   tbody.innerHTML = "";
 
-  const packageIds = Object.keys(groups);
+  const packageIds = Object.keys(groups).sort((idA, idB) => {
+    const dateA = groups[idA][0]?.work_packages?.contract_date || "";
+    const dateB = groups[idB][0]?.work_packages?.contract_date || "";
+
+    if (!dateA && !dateB) return 0;
+    if (!dateA) return 1;
+    if (!dateB) return -1;
+
+    return dateA.localeCompare(dateB);
+  });
 
   if(packageIds.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9">Belum ada pekerjaan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10">Belum ada pekerjaan.</td></tr>';
     showMessage("Database terhubung. Menunggu data pekerjaan.");
     return;
+  }
+
+  function formatContractDate(value) {
+    if (!value) return "-";
+    const parts = value.split("-");
+    if (parts.length !== 3) return value;
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
   }
 
   packageIds.forEach((packageId, index) => {
@@ -446,6 +467,9 @@ async function loadData() {
           <td>${rowIndex === 0 ? index + 1 : ""}</td>
           <td>${rowIndex === 0
             ? escapeHTML(a.work_packages?.work_name || "-")
+            : ""}</td>
+          <td>${rowIndex === 0
+            ? escapeHTML(formatContractDate(a.work_packages?.contract_date))
             : ""}</td>
 
           <td class="company">
@@ -663,7 +687,8 @@ $("packageForm").onsubmit = async e => {
       .insert({
         work_name:$("workName").value.trim(),
         location:$("workLocation").value.trim() || null,
-        fiscal_year:Number($("fiscalYear").value) || null
+        fiscal_year:Number($("fiscalYear").value) || null,
+        contract_date:$("contractDate").value
       })
       .select("id")
       .single();
@@ -697,6 +722,7 @@ $("packageForm").onsubmit = async e => {
 
     $("packageForm").reset();
     $("fiscalYear").value = new Date().getFullYear();
+    $("contractDate").value = "";
     $("saveMessage").textContent = "Pekerjaan berhasil disimpan!";
     await loadData();
 
